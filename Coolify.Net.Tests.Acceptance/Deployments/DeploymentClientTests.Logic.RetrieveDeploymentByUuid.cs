@@ -22,7 +22,7 @@ namespace Coolify.Net.Tests.Acceptance.Deployments
                 .Given(Request.Create().WithPath($"/api/v1/deployments/{deploymentUuid}").UsingGet())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new { uuid = deploymentUuid, status = "in_progress" }));
+                    .WithBodyAsJson(new { deployment_uuid = deploymentUuid, status = "in_progress" }));
 
             // when
             Deployment actualDeployment =

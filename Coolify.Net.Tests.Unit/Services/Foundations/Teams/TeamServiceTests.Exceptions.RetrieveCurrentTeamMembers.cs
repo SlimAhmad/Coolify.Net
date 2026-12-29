@@ -13,12 +13,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Teams
 {
     public partial class TeamServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveCurrentTeamMembersIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveCurrentTeamMembersIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             TeamDependencyValidationException expectedException =
                 CreateInvalidTeamDependencyValidationException(httpRequestException);

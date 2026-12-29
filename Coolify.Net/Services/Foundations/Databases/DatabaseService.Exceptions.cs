@@ -29,7 +29,9 @@ namespace Coolify.Net.Services.Foundations.Databases
                 throw await CreateAndLogValidationExceptionAsync(invalidDatabaseException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidDatabaseException =
                     new InvalidDatabaseException(

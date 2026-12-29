@@ -14,12 +14,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
 {
     public partial class DatabaseServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddDragonflyDatabaseIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddDragonflyDatabaseIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             var someDatabase = new DragonflyDatabase { Uuid = GetRandomString(), Name = GetRandomString(), ServerUuid = GetRandomString(), ProjectUuid = GetRandomString() };
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             DatabaseDependencyValidationException expectedException =
                 CreateInvalidDatabaseDependencyValidationException(httpRequestException);

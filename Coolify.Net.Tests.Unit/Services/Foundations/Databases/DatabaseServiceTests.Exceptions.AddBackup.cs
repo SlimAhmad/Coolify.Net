@@ -14,13 +14,16 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
 {
     public partial class DatabaseServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddBackupIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddBackupIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             string someDatabaseUuid = GetRandomString();
             DatabaseBackup someBackup = CreateRandomDatabaseBackup();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             DatabaseDependencyValidationException expectedException =
                 CreateInvalidDatabaseDependencyValidationException(httpRequestException);

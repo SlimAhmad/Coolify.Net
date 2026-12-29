@@ -21,7 +21,10 @@ namespace Coolify.Net.Tests.Acceptance.Servers
                 .Given(Request.Create().WithPath($"/api/v1/servers/{serverUuid}/domains").UsingGet())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new[] { "example.com", "www.example.com" }));
+                    .WithBodyAsJson(new[]
+                    {
+                        new { ip = "10.0.0.1", domains = new[] { "example.com", "www.example.com" } }
+                    }));
 
             // when
             IEnumerable<string> actualDomains =

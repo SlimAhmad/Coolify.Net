@@ -57,7 +57,9 @@ namespace Coolify.Net.Brokers.CoolifyApis
             IEnumerable<ExternalEnvironmentVariable> environmentVariables,
             CancellationToken cancellationToken = default) =>
                 await PatchAsync<IEnumerable<ExternalEnvironmentVariable>>(
-                    $"{ServicesRelativeUrl}/{serviceUuid}/envs/bulk", environmentVariables, cancellationToken);
+                    $"{ServicesRelativeUrl}/{serviceUuid}/envs/bulk",
+                    new ExternalEnvironmentVariableBulk { Data = environmentVariables },
+                    cancellationToken);
 
         public async ValueTask DeleteServiceEnvVarAsync(
             string serviceUuid, string environmentVariableUuid, CancellationToken cancellationToken = default) =>

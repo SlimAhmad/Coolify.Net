@@ -35,6 +35,6 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Teams
             new Team { Id = GetRandomId(), Name = GetRandomString() };
 
         private static TeamMember CreateRandomTeamMember() =>
-            new TeamMember { Uuid = GetRandomString(), Name = GetRandomString() };
+            new TeamMember { Id = new Random().Next(1, 1000), Name = GetRandomString() };
     }
 }

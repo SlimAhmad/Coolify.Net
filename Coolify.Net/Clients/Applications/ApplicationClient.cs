@@ -655,6 +655,158 @@ namespace Coolify.Net.Clients.Applications
             }
         }
 
+        public async ValueTask<IEnumerable<ApplicationStorage>> RetrieveAllApplicationStoragesAsync(
+            string applicationUuid, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await this.applicationProcessingService.RetrieveAllApplicationStoragesAsync(
+                    applicationUuid, cancellationToken);
+            }
+            catch (ApplicationProcessingValidationException applicationValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyValidationException applicationDependencyValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyException applicationDependencyException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationDependencyException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingServiceException applicationServiceException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateApplicationClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask<ApplicationStorage> AddApplicationStorageAsync(
+            string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await this.applicationProcessingService.AddApplicationStorageAsync(
+                    applicationUuid, storage, cancellationToken);
+            }
+            catch (ApplicationProcessingValidationException applicationValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyValidationException applicationDependencyValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyException applicationDependencyException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationDependencyException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingServiceException applicationServiceException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateApplicationClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask<ApplicationStorage> ModifyApplicationStorageAsync(
+            string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await this.applicationProcessingService.ModifyApplicationStorageAsync(
+                    applicationUuid, storage, cancellationToken);
+            }
+            catch (ApplicationProcessingValidationException applicationValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyValidationException applicationDependencyValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyException applicationDependencyException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationDependencyException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingServiceException applicationServiceException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateApplicationClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask RemoveApplicationStorageAsync(
+            string applicationUuid, string storageUuid, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await this.applicationProcessingService.RemoveApplicationStorageAsync(
+                    applicationUuid, storageUuid, cancellationToken);
+            }
+            catch (ApplicationProcessingValidationException applicationValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyValidationException applicationDependencyValidationException)
+            {
+                throw CreateApplicationClientValidationException(
+                    applicationDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingDependencyException applicationDependencyException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationDependencyException.InnerException as Xeption);
+            }
+            catch (ApplicationProcessingServiceException applicationServiceException)
+            {
+                throw CreateApplicationClientDependencyException(
+                    applicationServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateApplicationClientServiceException(exception as Xeption);
+            }
+        }
+
         // ---- Private factory helpers ----
 
         private static ApplicationClientValidationException

@@ -93,8 +93,9 @@ namespace Coolify.Net.Brokers.CoolifyApis
 
         public async ValueTask<IEnumerable<ExternalBackupExecution>> GetDatabaseBackupExecutionsAsync(
             string databaseUuid, string backupUuid, CancellationToken cancellationToken = default) =>
-                await GetAsync<IEnumerable<ExternalBackupExecution>>(
-                    $"{DatabasesRelativeUrl}/{databaseUuid}/backups/{backupUuid}/executions", cancellationToken);
+                (await GetAsync<ExternalBackupExecutionPage>(
+                    $"{DatabasesRelativeUrl}/{databaseUuid}/backups/{backupUuid}/executions",
+                    cancellationToken)).Executions;
 
         public async ValueTask DeleteDatabaseBackupExecutionAsync(
             string databaseUuid,

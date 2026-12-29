@@ -11,7 +11,6 @@ namespace Coolify.Net.Brokers.CoolifyApis
     {
         ValueTask<ExternalSystemInfo> GetVersionAsync(CancellationToken cancellationToken = default);
         ValueTask<bool> GetHealthCheckAsync(CancellationToken cancellationToken = default);
-        ValueTask<bool> GetEnableApiAsync(CancellationToken cancellationToken = default);
-        ValueTask<bool> GetDisableApiAsync(CancellationToken cancellationToken = default);
+        ValueTask<bool> PostDisableApiAsync(CancellationToken cancellationToken = default);
     }
 }

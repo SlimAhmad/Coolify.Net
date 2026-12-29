@@ -5,6 +5,8 @@
 
 using System.Linq.Expressions;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.CoolifyServices;
@@ -48,7 +50,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
                 ProjectUuid = GetRandomString(),
                 EnvironmentUuid = GetRandomString(),
                 EnvironmentName = GetRandomString(),
+                DestinationUuid = GetRandomString(),
                 InstantDeploy = true,
+                ConnectToDockerNetwork = true,
                 Status = GetRandomString(),
                 CreatedAt = DateTimeOffset.UtcNow,
                 UpdatedAt = DateTimeOffset.UtcNow
@@ -56,6 +60,23 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
 
         private static CoolifyService CreateRandomCoolifyService() =>
             ConvertToCoolifyService(CreateRandomExternalCoolifyService());
+
+        private static ExternalEnvironmentVariable CreateRandomExternalEnvironmentVariable() =>
+            new ExternalEnvironmentVariable
+            {
+                Uuid = GetRandomString(),
+                Key = GetRandomString(),
+                Value = GetRandomString(),
+                Comment = GetRandomString(),
+                IsLiteral = true,
+                IsMultiline = true,
+                IsShownOnce = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+
+        private static EnvironmentVariable CreateRandomEnvironmentVariable() =>
+            ConvertToEnvironmentVariable(CreateRandomExternalEnvironmentVariable());
 
         private static CoolifyService ConvertToCoolifyService(ExternalCoolifyService externalCoolifyService) =>
             new CoolifyService
@@ -69,7 +90,8 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
                 ProjectUuid = externalCoolifyService.ProjectUuid,
                 EnvironmentUuid = externalCoolifyService.EnvironmentUuid,
                 EnvironmentName = externalCoolifyService.EnvironmentName,
-                InstantDeploy = externalCoolifyService.InstantDeploy,
+                DestinationUuid = externalCoolifyService.DestinationUuid,
+                ConnectToDockerNetwork = externalCoolifyService.ConnectToDockerNetwork,
                 Status = externalCoolifyService.Status,
                 CreatedAt = externalCoolifyService.CreatedAt,
                 UpdatedAt = externalCoolifyService.UpdatedAt
@@ -81,38 +103,27 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
                 Uuid = service.Uuid,
                 Name = service.Name,
                 Description = service.Description,
-                DockerComposeRaw = service.DockerComposeRaw,
+                DockerComposeRaw = ConvertToBase64(service.DockerComposeRaw),
                 ServiceType = service.ServiceType,
                 ServerUuid = service.ServerUuid,
                 ProjectUuid = service.ProjectUuid,
                 EnvironmentUuid = service.EnvironmentUuid,
                 EnvironmentName = service.EnvironmentName,
-                InstantDeploy = service.InstantDeploy
+                DestinationUuid = service.DestinationUuid,
+                InstantDeploy = service.InstantDeploy,
+                ConnectToDockerNetwork = service.ConnectToDockerNetwork
             };
 
-        private static bool IsSameExternalCoolifyService(ExternalCoolifyService actual, ExternalCoolifyService expected) =>
-            actual.Uuid == expected.Uuid
-            && actual.Name == expected.Name
-            && actual.ServerUuid == expected.ServerUuid
-            && actual.ProjectUuid == expected.ProjectUuid;
-
-        private static ExternalEnvironmentVariable CreateRandomExternalEnvironmentVariable() =>
-            new ExternalEnvironmentVariable
+        private static ExternalCoolifyService ConvertToExternalCoolifyServiceOnModify(CoolifyService service) =>
+            new ExternalCoolifyService
             {
-                Uuid = GetRandomString(),
-                Key = GetRandomString(),
-                Value = GetRandomString(),
-                IsPreview = true,
-                IsBuildTime = true,
-                IsLiteral = true,
-                IsMultiline = false,
-                IsShownOnce = false,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
+                Uuid = service.Uuid,
+                Name = service.Name,
+                Description = service.Description,
+                DockerComposeRaw = ConvertToBase64(service.DockerComposeRaw),
+                InstantDeploy = service.InstantDeploy,
+                ConnectToDockerNetwork = service.ConnectToDockerNetwork
             };
-
-        private static EnvironmentVariable CreateRandomEnvironmentVariable() =>
-            ConvertToEnvironmentVariable(CreateRandomExternalEnvironmentVariable());
 
         private static EnvironmentVariable ConvertToEnvironmentVariable(
             ExternalEnvironmentVariable externalEnvironmentVariable) =>
@@ -121,14 +132,35 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
                     Uuid = externalEnvironmentVariable.Uuid,
                     Key = externalEnvironmentVariable.Key,
                     Value = externalEnvironmentVariable.Value,
-                    IsPreview = externalEnvironmentVariable.IsPreview,
-                    IsBuildTime = externalEnvironmentVariable.IsBuildTime,
+                    Comment = externalEnvironmentVariable.Comment,
                     IsLiteral = externalEnvironmentVariable.IsLiteral,
                     IsMultiline = externalEnvironmentVariable.IsMultiline,
                     IsShownOnce = externalEnvironmentVariable.IsShownOnce,
                     CreatedAt = externalEnvironmentVariable.CreatedAt,
                     UpdatedAt = externalEnvironmentVariable.UpdatedAt
                 };
+
+        private static ExternalEnvironmentVariable ConvertToExternalEnvironmentVariable(EnvironmentVariable environmentVariable) =>
+                new ExternalEnvironmentVariable
+                {
+                    Uuid = environmentVariable.Uuid,
+                    Key = environmentVariable.Key,
+                    Value = environmentVariable.Value,
+                    Comment = environmentVariable.Comment,
+                    IsLiteral = environmentVariable.IsLiteral,
+                    IsMultiline = environmentVariable.IsMultiline,
+                    IsShownOnce = environmentVariable.IsShownOnce
+                };
+
+        private static string ConvertToBase64(string text) =>
+            text is null ? null : Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
+
+        private static bool IsSameExternalCoolifyService(ExternalCoolifyService actual, ExternalCoolifyService expected) =>
+            actual.Uuid == expected.Uuid
+            && JsonSerializer.Serialize(actual) == JsonSerializer.Serialize(expected);
+
+        private static bool IsSameExternalEnvironmentVariable(ExternalEnvironmentVariable actual, ExternalEnvironmentVariable expected) =>
+            JsonSerializer.Serialize(actual) == JsonSerializer.Serialize(expected);
 
         private static HttpRequestException CreateHttpRequestException(HttpStatusCode statusCode) =>
             new HttpRequestException(

@@ -10,6 +10,7 @@ namespace Coolify.Net.Models.Externals.PrivateKeys
     public class ExternalPrivateKey
     {
         [JsonPropertyName("uuid")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
         public string Uuid { get; set; }
 
         [JsonPropertyName("name")]
@@ -22,12 +23,15 @@ namespace Coolify.Net.Models.Externals.PrivateKeys
         public string PrivateKeyValue { get; set; }
 
         [JsonPropertyName("team_id")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
         public string TeamId { get; set; }
 
         [JsonPropertyName("created_at")]
-        public DateTimeOffset CreatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? CreatedAt { get; set; }
 
         [JsonPropertyName("updated_at")]
-        public DateTimeOffset UpdatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? UpdatedAt { get; set; }
     }
 }

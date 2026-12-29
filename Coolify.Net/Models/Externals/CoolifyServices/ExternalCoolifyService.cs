@@ -10,6 +10,7 @@ namespace Coolify.Net.Models.Externals.CoolifyServices
     public class ExternalCoolifyService
     {
         [JsonPropertyName("uuid")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
         public string Uuid { get; set; }
 
         [JsonPropertyName("name")]
@@ -36,16 +37,25 @@ namespace Coolify.Net.Models.Externals.CoolifyServices
         [JsonPropertyName("environment_name")]
         public string EnvironmentName { get; set; }
 
+        [JsonPropertyName("destination_uuid")]
+        public string DestinationUuid { get; set; }
+
         [JsonPropertyName("instant_deploy")]
-        public bool InstantDeploy { get; set; }
+        public bool? InstantDeploy { get; set; }
+
+        [JsonPropertyName("connect_to_docker_network")]
+        public bool? ConnectToDockerNetwork { get; set; }
 
         [JsonPropertyName("status")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
         public string Status { get; set; }
 
         [JsonPropertyName("created_at")]
-        public DateTimeOffset CreatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? CreatedAt { get; set; }
 
         [JsonPropertyName("updated_at")]
-        public DateTimeOffset UpdatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? UpdatedAt { get; set; }
     }
 }

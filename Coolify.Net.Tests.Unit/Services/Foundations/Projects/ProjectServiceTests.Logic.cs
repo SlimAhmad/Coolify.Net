@@ -251,17 +251,5 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Projects
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
-
-        private static bool IsSameExternalProject(ExternalProject actual, ExternalProject expected) =>
-            actual.Uuid == expected.Uuid
-            && actual.Name == expected.Name
-            && actual.Description == expected.Description;
-
-        private static bool IsSameExternalEnvironment(
-            ExternalCoolifyEnvironment actual, ExternalCoolifyEnvironment expected) =>
-                actual.Uuid == expected.Uuid
-                && actual.Name == expected.Name
-                && actual.Description == expected.Description
-                && actual.ProjectUuid == expected.ProjectUuid;
     }
 }

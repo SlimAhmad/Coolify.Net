@@ -14,8 +14,11 @@ namespace Coolify.Net.Brokers.CoolifyApis
         ValueTask<ExternalServer> PostServerAsync(ExternalServer server, CancellationToken cancellationToken = default);
         ValueTask<ExternalServer> PatchServerAsync(ExternalServer server, CancellationToken cancellationToken = default);
         ValueTask DeleteServerAsync(string serverUuid, CancellationToken cancellationToken = default);
-        ValueTask<ExternalServer> GetValidateServerAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask PostServerValidationAsync(string serverUuid, CancellationToken cancellationToken = default);
         ValueTask<IEnumerable<object>> GetServerResourcesAsync(string serverUuid, CancellationToken cancellationToken = default);
         ValueTask<IEnumerable<string>> GetServerDomainsAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask<ExternalServerRegistryCollection> GetServerRegistriesAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask PostServerRegistryAsync(string serverUuid, ExternalServerRegistry registry, CancellationToken cancellationToken = default);
+        ValueTask DeleteServerRegistryAsync(string serverUuid, string registryHost, CancellationToken cancellationToken = default);
     }
 }

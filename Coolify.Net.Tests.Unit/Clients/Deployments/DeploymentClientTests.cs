@@ -28,7 +28,7 @@ namespace Coolify.Net.Tests.Unit.Clients.Deployments
         private static string GetRandomString() => Guid.NewGuid().ToString();
 
         private static Deployment CreateRandomDeployment() =>
-            new Deployment { Uuid = GetRandomString(), ApplicationUuid = GetRandomString() };
+            new Deployment { Uuid = GetRandomString(), ApplicationId = GetRandomString() };
 
         private static Xeption CreateInnerXeption()
         {

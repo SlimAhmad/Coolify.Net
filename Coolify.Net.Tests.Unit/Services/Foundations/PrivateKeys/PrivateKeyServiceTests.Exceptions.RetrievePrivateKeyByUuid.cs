@@ -13,12 +13,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.PrivateKeys
 {
     public partial class PrivateKeyServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnRetrievePrivateKeyByUuidIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrievePrivateKeyByUuidIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             string somePrivateKeyUuid = GetRandomString();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             PrivateKeyDependencyValidationException expectedException =
                 CreateInvalidPrivateKeyDependencyValidationException(httpRequestException);

@@ -3,6 +3,7 @@
 // FREE TO USE TO CONNECT THE WORLD
 // ---------------------------------------------------------------
 
+using System.Text;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.Databases;
@@ -173,9 +174,9 @@ namespace Coolify.Net.Services.Foundations.Databases
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ValidateDatabaseIsNotNull(database);
+                    ValidateDatabaseOnModify(database);
 
-                    ExternalDatabase externalDatabase = ConvertToExternalDatabase(database);
+                    ExternalDatabase externalDatabase = ConvertToExternalDatabaseOnModify(database);
 
                     ExternalDatabase returnedExternalDatabase =
                         await this.coolifyApiBroker.PatchDatabaseAsync(externalDatabase, cancellationToken);
@@ -228,7 +229,7 @@ namespace Coolify.Net.Services.Foundations.Databases
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     ValidateDatabaseUuid(databaseUuid);
-                    ValidateBackupIsNotNull(backup);
+                    ValidateBackupOnModify(backup);
 
                     ExternalDatabaseBackup externalBackup = ConvertToExternalDatabaseBackup(backup);
 
@@ -308,316 +309,267 @@ namespace Coolify.Net.Services.Foundations.Databases
         // ---- Conversion helpers ----
 
         private static Database ConvertToDatabase(ExternalDatabase externalDatabase) =>
-            new Database
-            {
-                Uuid = externalDatabase.Uuid,
-                Name = externalDatabase.Name,
-                Description = externalDatabase.Description,
-                ServerUuid = externalDatabase.ServerUuid,
-                ProjectUuid = externalDatabase.ProjectUuid,
-                EnvironmentUuid = externalDatabase.EnvironmentUuid,
-                EnvironmentName = externalDatabase.EnvironmentName,
-                Image = externalDatabase.Image,
-                Status = externalDatabase.Status,
-                PublicPort = externalDatabase.PublicPort,
-                IsPublic = externalDatabase.IsPublic,
-                DatabaseType = externalDatabase.DatabaseType,
-                CreatedAt = externalDatabase.CreatedAt,
-                UpdatedAt = externalDatabase.UpdatedAt
-            };
+            MapToDatabase(externalDatabase, new Database());
 
-        private static ExternalDatabase ConvertToExternalDatabase(Database database) =>
+        private static ExternalDatabase ConvertToExternalDatabaseOnModify(Database database) =>
             new ExternalDatabase
             {
                 Uuid = database.Uuid,
                 Name = database.Name,
                 Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
                 Image = database.Image,
                 PublicPort = database.PublicPort,
+                PublicPortTimeout = database.PublicPortTimeout,
                 IsPublic = database.IsPublic,
-                DatabaseType = database.DatabaseType
+                LimitsMemory = database.LimitsMemory,
+                LimitsMemorySwap = database.LimitsMemorySwap,
+                LimitsMemorySwappiness = database.LimitsMemorySwappiness,
+                LimitsMemoryReservation = database.LimitsMemoryReservation,
+                LimitsCpus = database.LimitsCpus,
+                LimitsCpuset = database.LimitsCpuset,
+                LimitsCpuShares = database.LimitsCpuShares,
+                InstantDeploy = database.InstantDeploy
             };
 
-        private static PostgreSqlDatabase ConvertToPostgreSqlDatabase(ExternalPostgreSqlDatabase external)
-        {
-            PostgreSqlDatabase database = MapBase<PostgreSqlDatabase>(external);
-            database.PostgresUser = external.PostgresUser;
-            database.PostgresPassword = external.PostgresPassword;
-            database.PostgresDb = external.PostgresDb;
-            database.PostgresInitdbArgs = external.PostgresInitdbArgs;
-            database.PostgresHostAuthMethod = external.PostgresHostAuthMethod;
-            database.PostgresConf = external.PostgresConf;
-            return database;
-        }
+        private static PostgreSqlDatabase ConvertToPostgreSqlDatabase(ExternalPostgreSqlDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new PostgreSqlDatabase
+            {
+                PostgresUser = externalDatabase.PostgresUser,
+                PostgresPassword = externalDatabase.PostgresPassword,
+                PostgresDb = externalDatabase.PostgresDb,
+                PostgresInitdbArgs = externalDatabase.PostgresInitdbArgs,
+                PostgresHostAuthMethod = externalDatabase.PostgresHostAuthMethod,
+                PostgresConf = externalDatabase.PostgresConf
+            });
 
         private static ExternalPostgreSqlDatabase ConvertToExternalPostgreSqlDatabase(PostgreSqlDatabase database) =>
-            new ExternalPostgreSqlDatabase
+            MapToExternalDatabase(database, new ExternalPostgreSqlDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 PostgresUser = database.PostgresUser,
                 PostgresPassword = database.PostgresPassword,
                 PostgresDb = database.PostgresDb,
                 PostgresInitdbArgs = database.PostgresInitdbArgs,
                 PostgresHostAuthMethod = database.PostgresHostAuthMethod,
-                PostgresConf = database.PostgresConf
-            };
+                PostgresConf = ConvertToBase64(database.PostgresConf)
+            });
 
-        private static MySqlDatabase ConvertToMySqlDatabase(ExternalMySqlDatabase external)
-        {
-            MySqlDatabase database = MapBase<MySqlDatabase>(external);
-            database.MysqlRootPassword = external.MysqlRootPassword;
-            database.MysqlUser = external.MysqlUser;
-            database.MysqlPassword = external.MysqlPassword;
-            database.MysqlDatabase = external.MysqlDatabase;
-            database.MysqlConf = external.MysqlConf;
-            return database;
-        }
+        private static MySqlDatabase ConvertToMySqlDatabase(ExternalMySqlDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new MySqlDatabase
+            {
+                MysqlRootPassword = externalDatabase.MysqlRootPassword,
+                MysqlUser = externalDatabase.MysqlUser,
+                MysqlPassword = externalDatabase.MysqlPassword,
+                MysqlDatabase = externalDatabase.MysqlDatabase,
+                MysqlConf = externalDatabase.MysqlConf
+            });
 
         private static ExternalMySqlDatabase ConvertToExternalMySqlDatabase(MySqlDatabase database) =>
-            new ExternalMySqlDatabase
+            MapToExternalDatabase(database, new ExternalMySqlDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 MysqlRootPassword = database.MysqlRootPassword,
                 MysqlUser = database.MysqlUser,
                 MysqlPassword = database.MysqlPassword,
                 MysqlDatabase = database.MysqlDatabase,
-                MysqlConf = database.MysqlConf
-            };
+                MysqlConf = ConvertToBase64(database.MysqlConf)
+            });
 
-        private static MariaDbDatabase ConvertToMariaDbDatabase(ExternalMariaDbDatabase external)
-        {
-            MariaDbDatabase database = MapBase<MariaDbDatabase>(external);
-            database.MariadbRootPassword = external.MariadbRootPassword;
-            database.MariadbUser = external.MariadbUser;
-            database.MariadbPassword = external.MariadbPassword;
-            database.MariadbDatabase = external.MariadbDatabase;
-            database.MariadbConf = external.MariadbConf;
-            return database;
-        }
+        private static MariaDbDatabase ConvertToMariaDbDatabase(ExternalMariaDbDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new MariaDbDatabase
+            {
+                MariadbRootPassword = externalDatabase.MariadbRootPassword,
+                MariadbUser = externalDatabase.MariadbUser,
+                MariadbPassword = externalDatabase.MariadbPassword,
+                MariadbDatabase = externalDatabase.MariadbDatabase,
+                MariadbConf = externalDatabase.MariadbConf
+            });
 
         private static ExternalMariaDbDatabase ConvertToExternalMariaDbDatabase(MariaDbDatabase database) =>
-            new ExternalMariaDbDatabase
+            MapToExternalDatabase(database, new ExternalMariaDbDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 MariadbRootPassword = database.MariadbRootPassword,
                 MariadbUser = database.MariadbUser,
                 MariadbPassword = database.MariadbPassword,
                 MariadbDatabase = database.MariadbDatabase,
-                MariadbConf = database.MariadbConf
-            };
+                MariadbConf = ConvertToBase64(database.MariadbConf)
+            });
 
-        private static MongoDbDatabase ConvertToMongoDbDatabase(ExternalMongoDbDatabase external)
-        {
-            MongoDbDatabase database = MapBase<MongoDbDatabase>(external);
-            database.MongoInitdbRootUsername = external.MongoInitdbRootUsername;
-            database.MongoInitdbRootPassword = external.MongoInitdbRootPassword;
-            database.MongoInitdbDatabase = external.MongoInitdbDatabase;
-            database.MongoConf = external.MongoConf;
-            return database;
-        }
+        private static MongoDbDatabase ConvertToMongoDbDatabase(ExternalMongoDbDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new MongoDbDatabase
+            {
+                MongoInitdbRootUsername = externalDatabase.MongoInitdbRootUsername,
+                MongoInitdbRootPassword = externalDatabase.MongoInitdbRootPassword,
+                MongoInitdbDatabase = externalDatabase.MongoInitdbDatabase,
+                MongoConf = externalDatabase.MongoConf
+            });
 
         private static ExternalMongoDbDatabase ConvertToExternalMongoDbDatabase(MongoDbDatabase database) =>
-            new ExternalMongoDbDatabase
+            MapToExternalDatabase(database, new ExternalMongoDbDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 MongoInitdbRootUsername = database.MongoInitdbRootUsername,
                 MongoInitdbRootPassword = database.MongoInitdbRootPassword,
                 MongoInitdbDatabase = database.MongoInitdbDatabase,
-                MongoConf = database.MongoConf
-            };
+                MongoConf = ConvertToBase64(database.MongoConf)
+            });
 
-        private static RedisDatabase ConvertToRedisDatabase(ExternalRedisDatabase external)
-        {
-            RedisDatabase database = MapBase<RedisDatabase>(external);
-            database.RedisPassword = external.RedisPassword;
-            database.RedisConf = external.RedisConf;
-            return database;
-        }
+        private static RedisDatabase ConvertToRedisDatabase(ExternalRedisDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new RedisDatabase
+            {
+                RedisPassword = externalDatabase.RedisPassword,
+                RedisConf = externalDatabase.RedisConf
+            });
 
         private static ExternalRedisDatabase ConvertToExternalRedisDatabase(RedisDatabase database) =>
-            new ExternalRedisDatabase
+            MapToExternalDatabase(database, new ExternalRedisDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 RedisPassword = database.RedisPassword,
-                RedisConf = database.RedisConf
-            };
+                RedisConf = ConvertToBase64(database.RedisConf)
+            });
 
-        private static ClickHouseDatabase ConvertToClickHouseDatabase(ExternalClickHouseDatabase external)
-        {
-            ClickHouseDatabase database = MapBase<ClickHouseDatabase>(external);
-            database.ClickhouseAdminUser = external.ClickhouseAdminUser;
-            database.ClickhouseAdminPassword = external.ClickhouseAdminPassword;
-            return database;
-        }
+        private static ClickHouseDatabase ConvertToClickHouseDatabase(ExternalClickHouseDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new ClickHouseDatabase
+            {
+                ClickhouseAdminUser = externalDatabase.ClickhouseAdminUser,
+                ClickhouseAdminPassword = externalDatabase.ClickhouseAdminPassword
+            });
 
         private static ExternalClickHouseDatabase ConvertToExternalClickHouseDatabase(ClickHouseDatabase database) =>
-            new ExternalClickHouseDatabase
+            MapToExternalDatabase(database, new ExternalClickHouseDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 ClickhouseAdminUser = database.ClickhouseAdminUser,
                 ClickhouseAdminPassword = database.ClickhouseAdminPassword
-            };
+            });
 
-        private static DragonflyDatabase ConvertToDragonflyDatabase(ExternalDragonflyDatabase external)
-        {
-            DragonflyDatabase database = MapBase<DragonflyDatabase>(external);
-            database.DragonflyPassword = external.DragonflyPassword;
-            return database;
-        }
+        private static DragonflyDatabase ConvertToDragonflyDatabase(ExternalDragonflyDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new DragonflyDatabase
+            {
+                DragonflyPassword = externalDatabase.DragonflyPassword
+            });
 
         private static ExternalDragonflyDatabase ConvertToExternalDragonflyDatabase(DragonflyDatabase database) =>
-            new ExternalDragonflyDatabase
+            MapToExternalDatabase(database, new ExternalDragonflyDatabase
             {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
                 DragonflyPassword = database.DragonflyPassword
-            };
+            });
 
-        private static KeyDbDatabase ConvertToKeyDbDatabase(ExternalKeyDbDatabase external)
+        private static KeyDbDatabase ConvertToKeyDbDatabase(ExternalKeyDbDatabase externalDatabase) =>
+            MapToDatabase(externalDatabase, new KeyDbDatabase
+            {
+                KeydbPassword = externalDatabase.KeydbPassword,
+                KeydbConf = externalDatabase.KeydbConf
+            });
+
+        private static ExternalKeyDbDatabase ConvertToExternalKeyDbDatabase(KeyDbDatabase database) =>
+            MapToExternalDatabase(database, new ExternalKeyDbDatabase
+            {
+                KeydbPassword = database.KeydbPassword,
+                KeydbConf = ConvertToBase64(database.KeydbConf)
+            });
+
+        private static TDatabase MapToDatabase<TDatabase>(ExternalDatabase externalDatabase, TDatabase database)
+            where TDatabase : Database
         {
-            KeyDbDatabase database = MapBase<KeyDbDatabase>(external);
-            database.KeydbPassword = external.KeydbPassword;
-            database.KeydbConf = external.KeydbConf;
+            database.Uuid = externalDatabase.Uuid;
+            database.Name = externalDatabase.Name;
+            database.Description = externalDatabase.Description;
+            database.ServerUuid = externalDatabase.ServerUuid;
+            database.ProjectUuid = externalDatabase.ProjectUuid;
+            database.EnvironmentUuid = externalDatabase.EnvironmentUuid;
+            database.EnvironmentName = externalDatabase.EnvironmentName;
+            database.DestinationUuid = externalDatabase.DestinationUuid;
+            database.Image = externalDatabase.Image;
+            database.Status = externalDatabase.Status;
+            database.PublicPort = externalDatabase.PublicPort;
+            database.PublicPortTimeout = externalDatabase.PublicPortTimeout;
+            database.IsPublic = externalDatabase.IsPublic;
+            database.LimitsMemory = externalDatabase.LimitsMemory;
+            database.LimitsMemorySwap = externalDatabase.LimitsMemorySwap;
+            database.LimitsMemorySwappiness = externalDatabase.LimitsMemorySwappiness;
+            database.LimitsMemoryReservation = externalDatabase.LimitsMemoryReservation;
+            database.LimitsCpus = externalDatabase.LimitsCpus;
+            database.LimitsCpuset = externalDatabase.LimitsCpuset;
+            database.LimitsCpuShares = externalDatabase.LimitsCpuShares;
+            database.DatabaseType = externalDatabase.DatabaseType;
+            database.InternalDbUrl = externalDatabase.InternalDbUrl;
+            database.ExternalDbUrl = externalDatabase.ExternalDbUrl;
+            database.CreatedAt = externalDatabase.CreatedAt;
+            database.UpdatedAt = externalDatabase.UpdatedAt;
+
             return database;
         }
 
-        private static ExternalKeyDbDatabase ConvertToExternalKeyDbDatabase(KeyDbDatabase database) =>
-            new ExternalKeyDbDatabase
-            {
-                Uuid = database.Uuid,
-                Name = database.Name,
-                Description = database.Description,
-                ServerUuid = database.ServerUuid,
-                ProjectUuid = database.ProjectUuid,
-                EnvironmentUuid = database.EnvironmentUuid,
-                EnvironmentName = database.EnvironmentName,
-                Image = database.Image,
-                PublicPort = database.PublicPort,
-                IsPublic = database.IsPublic,
-                KeydbPassword = database.KeydbPassword,
-                KeydbConf = database.KeydbConf
-            };
+        private static TExternalDatabase MapToExternalDatabase<TExternalDatabase>(
+            Database database, TExternalDatabase externalDatabase) where TExternalDatabase : ExternalDatabase
+        {
+            externalDatabase.Name = database.Name;
+            externalDatabase.Description = database.Description;
+            externalDatabase.ServerUuid = database.ServerUuid;
+            externalDatabase.ProjectUuid = database.ProjectUuid;
+            externalDatabase.EnvironmentUuid = database.EnvironmentUuid;
+            externalDatabase.EnvironmentName = database.EnvironmentName;
+            externalDatabase.DestinationUuid = database.DestinationUuid;
+            externalDatabase.Image = database.Image;
+            externalDatabase.PublicPort = database.PublicPort;
+            externalDatabase.PublicPortTimeout = database.PublicPortTimeout;
+            externalDatabase.IsPublic = database.IsPublic;
+            externalDatabase.LimitsMemory = database.LimitsMemory;
+            externalDatabase.LimitsMemorySwap = database.LimitsMemorySwap;
+            externalDatabase.LimitsMemorySwappiness = database.LimitsMemorySwappiness;
+            externalDatabase.LimitsMemoryReservation = database.LimitsMemoryReservation;
+            externalDatabase.LimitsCpus = database.LimitsCpus;
+            externalDatabase.LimitsCpuset = database.LimitsCpuset;
+            externalDatabase.LimitsCpuShares = database.LimitsCpuShares;
+            externalDatabase.InstantDeploy = database.InstantDeploy;
 
-        private static TDatabase MapBase<TDatabase>(ExternalDatabase external) where TDatabase : Database, new() =>
-            new TDatabase
-            {
-                Uuid = external.Uuid,
-                Name = external.Name,
-                Description = external.Description,
-                ServerUuid = external.ServerUuid,
-                ProjectUuid = external.ProjectUuid,
-                EnvironmentUuid = external.EnvironmentUuid,
-                EnvironmentName = external.EnvironmentName,
-                Image = external.Image,
-                Status = external.Status,
-                PublicPort = external.PublicPort,
-                IsPublic = external.IsPublic,
-                DatabaseType = external.DatabaseType,
-                CreatedAt = external.CreatedAt,
-                UpdatedAt = external.UpdatedAt
-            };
+            return externalDatabase;
+        }
 
-        private static DatabaseBackup ConvertToDatabaseBackup(ExternalDatabaseBackup external) =>
+        private static DatabaseBackup ConvertToDatabaseBackup(ExternalDatabaseBackup externalDatabaseBackup) =>
             new DatabaseBackup
             {
-                Uuid = external.Uuid,
-                DatabaseUuid = external.DatabaseUuid,
-                FrequencyExpression = external.FrequencyExpression,
-                Enabled = external.Enabled,
-                NumberOfBackupsLocally = external.NumberOfBackupsLocally,
-                S3StorageUuid = external.S3StorageUuid,
-                CreatedAt = external.CreatedAt,
-                UpdatedAt = external.UpdatedAt
+                Uuid = externalDatabaseBackup.Uuid,
+                FrequencyExpression = externalDatabaseBackup.FrequencyExpression,
+                Enabled = externalDatabaseBackup.Enabled,
+                SaveS3 = externalDatabaseBackup.SaveS3,
+                DatabasesToBackup = externalDatabaseBackup.DatabasesToBackup,
+                DumpAll = externalDatabaseBackup.DumpAll,
+                NumberOfBackupsLocally = externalDatabaseBackup.NumberOfBackupsLocally,
+                RetentionDaysLocally = externalDatabaseBackup.RetentionDaysLocally,
+                NumberOfBackupsOnS3 = externalDatabaseBackup.NumberOfBackupsOnS3,
+                RetentionDaysOnS3 = externalDatabaseBackup.RetentionDaysOnS3,
+                CreatedAt = externalDatabaseBackup.CreatedAt,
+                UpdatedAt = externalDatabaseBackup.UpdatedAt
             };
 
         private static ExternalDatabaseBackup ConvertToExternalDatabaseBackup(DatabaseBackup backup) =>
             new ExternalDatabaseBackup
             {
                 Uuid = backup.Uuid,
-                DatabaseUuid = backup.DatabaseUuid,
                 FrequencyExpression = backup.FrequencyExpression,
                 Enabled = backup.Enabled,
+                SaveS3 = backup.SaveS3,
+                S3StorageUuid = backup.S3StorageUuid,
+                DatabasesToBackup = backup.DatabasesToBackup,
+                DumpAll = backup.DumpAll,
+                BackupNow = backup.BackupNow,
                 NumberOfBackupsLocally = backup.NumberOfBackupsLocally,
-                S3StorageUuid = backup.S3StorageUuid
+                RetentionDaysLocally = backup.RetentionDaysLocally,
+                NumberOfBackupsOnS3 = backup.NumberOfBackupsOnS3,
+                RetentionDaysOnS3 = backup.RetentionDaysOnS3
             };
 
-        private static BackupExecution ConvertToBackupExecution(ExternalBackupExecution external) =>
+        private static BackupExecution ConvertToBackupExecution(ExternalBackupExecution externalBackupExecution) =>
             new BackupExecution
             {
-                Uuid = external.Uuid,
-                BackupUuid = external.BackupUuid,
-                Status = external.Status,
-                Message = external.Message,
-                Filename = external.Filename,
-                Size = external.Size,
-                CreatedAt = external.CreatedAt,
-                UpdatedAt = external.UpdatedAt
+                Uuid = externalBackupExecution.Uuid,
+                Status = externalBackupExecution.Status,
+                Message = externalBackupExecution.Message,
+                Filename = externalBackupExecution.Filename,
+                Size = externalBackupExecution.Size,
+                CreatedAt = externalBackupExecution.CreatedAt,
+                UpdatedAt = externalBackupExecution.UpdatedAt
             };
+
+        private static string ConvertToBase64(string text) =>
+            text is null ? null : Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
     }
 }

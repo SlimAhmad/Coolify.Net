@@ -27,6 +27,39 @@ namespace Coolify.Net.Services.Foundations.Servers
                 message: "Invalid server. Please fix the errors and try again.",
                 (Rule: IsInvalid(serverUuid), Parameter: nameof(serverUuid)));
 
+        private void ValidateServerOnModify(Server server)
+        {
+            ValidateServerIsNotNull(server);
+
+            Validate(
+                message: "Invalid server. Please fix the errors and try again.",
+                (Rule: IsInvalid(server.Uuid), Parameter: nameof(Server.Uuid)));
+        }
+
+        private void ValidateServerRegistry(ServerRegistry registry)
+        {
+            ValidateServerRegistryIsNotNull(registry);
+
+            Validate(
+                message: "Invalid server. Please fix the errors and try again.",
+                (Rule: IsInvalid(registry.Registry), Parameter: nameof(ServerRegistry.Registry)),
+                (Rule: IsInvalid(registry.Username), Parameter: nameof(ServerRegistry.Username)),
+                (Rule: IsInvalid(registry.Password), Parameter: nameof(ServerRegistry.Password)));
+        }
+
+        private void ValidateRegistryHost(string registryHost) =>
+            Validate(
+                message: "Invalid server. Please fix the errors and try again.",
+                (Rule: IsInvalid(registryHost), Parameter: nameof(registryHost)));
+
+        private static void ValidateServerRegistryIsNotNull(ServerRegistry registry)
+        {
+            if (registry is null)
+            {
+                throw new NullServerException(message: "Server registry is null.");
+            }
+        }
+
         private static void ValidateServerIsNotNull(Server server)
         {
             if (server is null)

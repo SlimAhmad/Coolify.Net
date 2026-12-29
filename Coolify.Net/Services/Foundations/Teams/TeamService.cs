@@ -100,10 +100,9 @@ namespace Coolify.Net.Services.Foundations.Teams
         private static TeamMember ConvertToTeamMember(ExternalTeamMember externalTeamMember) =>
             new TeamMember
             {
-                Uuid = externalTeamMember.Uuid,
+                Id = externalTeamMember.Id,
                 Name = externalTeamMember.Name,
                 Email = externalTeamMember.Email,
-                Role = externalTeamMember.Role,
                 CreatedAt = externalTeamMember.CreatedAt,
                 UpdatedAt = externalTeamMember.UpdatedAt
             };

@@ -25,5 +25,21 @@ namespace Coolify.Net.Services.Processings.Servers
                 throw new InvalidServerProcessingException(message: "Server uuid is invalid.");
             }
         }
+
+        private static void ValidateServerRegistryIsNotNull(ServerRegistry registry)
+        {
+            if (registry is null)
+            {
+                throw new NullServerProcessingException(message: "Server registry is null.");
+            }
+        }
+
+        private static void ValidateRegistryHost(string registryHost)
+        {
+            if (string.IsNullOrWhiteSpace(registryHost))
+            {
+                throw new InvalidServerProcessingException(message: "Registry host is invalid.");
+            }
+        }
     }
 }

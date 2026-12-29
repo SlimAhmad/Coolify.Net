@@ -78,7 +78,9 @@ namespace Coolify.Net.Brokers.CoolifyApis
             IEnumerable<ExternalEnvironmentVariable> environmentVariables,
             CancellationToken cancellationToken = default) =>
                 await PatchAsync<IEnumerable<ExternalEnvironmentVariable>>(
-                    $"{ApplicationsRelativeUrl}/{applicationUuid}/envs/bulk", environmentVariables, cancellationToken);
+                    $"{ApplicationsRelativeUrl}/{applicationUuid}/envs/bulk",
+                    new ExternalEnvironmentVariableBulk { Data = environmentVariables },
+                    cancellationToken);
 
         public async ValueTask DeleteApplicationEnvVarAsync(
             string applicationUuid, string environmentVariableUuid, CancellationToken cancellationToken = default) =>
@@ -96,5 +98,29 @@ namespace Coolify.Net.Brokers.CoolifyApis
         public async ValueTask PostApplicationRestartAsync(
             string applicationUuid, CancellationToken cancellationToken = default) =>
                 await PostAsync($"{ApplicationsRelativeUrl}/{applicationUuid}/restart", cancellationToken);
+
+        public async ValueTask<ExternalApplicationStorageCollection> GetApplicationStoragesAsync(
+            string applicationUuid, CancellationToken cancellationToken = default) =>
+                await GetAsync<ExternalApplicationStorageCollection>(
+                    $"{ApplicationsRelativeUrl}/{applicationUuid}/storages", cancellationToken);
+
+        public async ValueTask<ExternalApplicationStorage> PostApplicationStorageAsync(
+            string applicationUuid,
+            ExternalApplicationStorage storage,
+            CancellationToken cancellationToken = default) =>
+                await PostAsync<ExternalApplicationStorage>(
+                    $"{ApplicationsRelativeUrl}/{applicationUuid}/storages", storage, cancellationToken);
+
+        public async ValueTask<ExternalApplicationStorage> PatchApplicationStorageAsync(
+            string applicationUuid,
+            ExternalApplicationStorage storage,
+            CancellationToken cancellationToken = default) =>
+                await PatchAsync<ExternalApplicationStorage>(
+                    $"{ApplicationsRelativeUrl}/{applicationUuid}/storages", storage, cancellationToken);
+
+        public async ValueTask DeleteApplicationStorageAsync(
+            string applicationUuid, string storageUuid, CancellationToken cancellationToken = default) =>
+                await DeleteAsync(
+                    $"{ApplicationsRelativeUrl}/{applicationUuid}/storages/{storageUuid}", cancellationToken);
     }
 }

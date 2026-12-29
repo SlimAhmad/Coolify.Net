@@ -64,5 +64,17 @@ namespace Coolify.Net.Clients.Applications
 
         /// <summary>Restarts the application.</summary>
         ValueTask RestartApplicationAsync(string applicationUuid, CancellationToken cancellationToken = default);
+
+        /// <summary>Lists the volumes and mounted files of an application.</summary>
+        ValueTask<IEnumerable<ApplicationStorage>> RetrieveAllApplicationStoragesAsync(string applicationUuid, CancellationToken cancellationToken = default);
+
+        /// <summary>Adds a volume, or a mounted file or directory, to an application.</summary>
+        ValueTask<ApplicationStorage> AddApplicationStorageAsync(string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default);
+
+        /// <summary>Updates the name, mount path or content of a storage.</summary>
+        ValueTask<ApplicationStorage> ModifyApplicationStorageAsync(string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default);
+
+        /// <summary>Removes a storage from an application.</summary>
+        ValueTask RemoveApplicationStorageAsync(string applicationUuid, string storageUuid, CancellationToken cancellationToken = default);
     }
 }

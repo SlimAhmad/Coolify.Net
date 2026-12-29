@@ -21,7 +21,8 @@ namespace Coolify.Net.Brokers.CoolifyApis
 
         public async ValueTask<ExternalDeployment> PostDeployAsync(
             string uuid, CancellationToken cancellationToken = default) =>
-                await PostAsync<ExternalDeployment>($"deploy?uuid={uuid}", cancellationToken);
+                (await PostAsync<ExternalDeploymentPage>(
+                    $"deploy?uuid={uuid}", cancellationToken)).Deployments.First();
 
         public async ValueTask<ExternalDeployment> PostDeploymentCancelAsync(
             string deploymentUuid, CancellationToken cancellationToken = default) =>
@@ -30,7 +31,7 @@ namespace Coolify.Net.Brokers.CoolifyApis
 
         public async ValueTask<IEnumerable<ExternalDeployment>> GetApplicationDeploymentsAsync(
             string applicationUuid, CancellationToken cancellationToken = default) =>
-                await GetAsync<IEnumerable<ExternalDeployment>>(
-                    $"{DeploymentsRelativeUrl}/applications/{applicationUuid}", cancellationToken);
+                (await GetAsync<ExternalDeploymentPage>(
+                    $"{DeploymentsRelativeUrl}/applications/{applicationUuid}", cancellationToken)).Deployments;
     }
 }

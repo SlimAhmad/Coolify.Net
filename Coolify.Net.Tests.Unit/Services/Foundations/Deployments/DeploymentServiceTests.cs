@@ -5,6 +5,8 @@
 
 using System.Linq.Expressions;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.Deployments;
@@ -38,12 +40,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Deployments
             new ExternalDeployment
             {
                 Uuid = GetRandomString(),
-                ApplicationUuid = GetRandomString(),
-                ServerUuid = GetRandomString(),
+                ResourceUuid = GetRandomString(),
+                ApplicationId = GetRandomString(),
+                ApplicationName = GetRandomString(),
+                ServerId = GetRandomString(),
+                ServerName = GetRandomString(),
                 Status = GetRandomString(),
+                Message = GetRandomString(),
                 Logs = GetRandomString(),
                 CommitSha = GetRandomString(),
-                Branch = GetRandomString(),
                 ForceRebuild = true,
                 CreatedAt = DateTimeOffset.UtcNow,
                 UpdatedAt = DateTimeOffset.UtcNow
@@ -53,12 +58,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Deployments
             new Deployment
             {
                 Uuid = externalDeployment.Uuid,
-                ApplicationUuid = externalDeployment.ApplicationUuid,
-                ServerUuid = externalDeployment.ServerUuid,
+                ResourceUuid = externalDeployment.ResourceUuid,
+                ApplicationId = externalDeployment.ApplicationId,
+                ApplicationName = externalDeployment.ApplicationName,
+                ServerId = externalDeployment.ServerId,
+                ServerName = externalDeployment.ServerName,
                 Status = externalDeployment.Status,
+                Message = externalDeployment.Message,
                 Logs = externalDeployment.Logs,
                 CommitSha = externalDeployment.CommitSha,
-                Branch = externalDeployment.Branch,
                 ForceRebuild = externalDeployment.ForceRebuild,
                 CreatedAt = externalDeployment.CreatedAt,
                 UpdatedAt = externalDeployment.UpdatedAt

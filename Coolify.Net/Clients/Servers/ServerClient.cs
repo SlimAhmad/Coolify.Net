@@ -201,12 +201,12 @@ namespace Coolify.Net.Clients.Servers
             }
         }
 
-        public async ValueTask<Server> RetrieveServerValidationAsync(
+        public async ValueTask StartServerValidationAsync(
             string serverUuid, CancellationToken cancellationToken = default)
         {
             try
             {
-                return await this.serverProcessingService.RetrieveServerValidationAsync(serverUuid, cancellationToken);
+                await this.serverProcessingService.StartServerValidationAsync(serverUuid, cancellationToken);
             }
             catch (ServerProcessingValidationException serverProcessingValidationException)
             {
@@ -281,6 +281,120 @@ namespace Coolify.Net.Clients.Servers
             try
             {
                 return await this.serverProcessingService.RetrieveServerDomainsAsync(serverUuid, cancellationToken);
+            }
+            catch (ServerProcessingValidationException serverProcessingValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyValidationException serverProcessingDependencyValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyException serverProcessingDependencyException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (ServerProcessingServiceException serverProcessingServiceException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateServerClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask<IEnumerable<ServerRegistry>> RetrieveAllServerRegistriesAsync(
+            string serverUuid, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await this.serverProcessingService.RetrieveAllServerRegistriesAsync(
+                    serverUuid, cancellationToken);
+            }
+            catch (ServerProcessingValidationException serverProcessingValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyValidationException serverProcessingDependencyValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyException serverProcessingDependencyException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (ServerProcessingServiceException serverProcessingServiceException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateServerClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask AddServerRegistryAsync(
+            string serverUuid, ServerRegistry registry, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await this.serverProcessingService.AddServerRegistryAsync(
+                    serverUuid, registry, cancellationToken);
+            }
+            catch (ServerProcessingValidationException serverProcessingValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyValidationException serverProcessingDependencyValidationException)
+            {
+                throw CreateServerClientValidationException(
+                    serverProcessingDependencyValidationException.InnerException as Xeption);
+            }
+            catch (ServerProcessingDependencyException serverProcessingDependencyException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingDependencyException.InnerException as Xeption);
+            }
+            catch (ServerProcessingServiceException serverProcessingServiceException)
+            {
+                throw CreateServerClientDependencyException(
+                    serverProcessingServiceException.InnerException as Xeption);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                throw CreateServerClientServiceException(exception as Xeption);
+            }
+        }
+
+        public async ValueTask RemoveServerRegistryAsync(
+            string serverUuid, string registryHost, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await this.serverProcessingService.RemoveServerRegistryAsync(
+                    serverUuid, registryHost, cancellationToken);
             }
             catch (ServerProcessingValidationException serverProcessingValidationException)
             {

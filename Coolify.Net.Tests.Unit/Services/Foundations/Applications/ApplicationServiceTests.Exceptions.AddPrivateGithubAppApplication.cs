@@ -14,12 +14,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
 {
     public partial class ApplicationServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddPrivateGithubAppApplicationIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddPrivateGithubAppApplicationIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             Application someApplication = CreateRandomApplication();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             ApplicationDependencyValidationException expectedException =
                 CreateInvalidApplicationDependencyValidationException(httpRequestException);

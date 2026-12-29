@@ -12,7 +12,7 @@ namespace Coolify.Net.Models.Foundations.PrivateKeys
         public string Description { get; set; }
         public string PrivateKeyValue { get; set; }
         public string TeamId { get; set; }
-        public DateTimeOffset CreatedAt { get; set; }
-        public DateTimeOffset UpdatedAt { get; set; }
+        public DateTimeOffset? CreatedAt { get; set; }
+        public DateTimeOffset? UpdatedAt { get; set; }
     }
 }

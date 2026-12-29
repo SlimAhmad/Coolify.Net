@@ -14,6 +14,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
     {
         [Theory]
         [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
         [InlineData(HttpStatusCode.Unauthorized)]
         [InlineData(HttpStatusCode.Forbidden)]
         [InlineData(HttpStatusCode.NotFound)]

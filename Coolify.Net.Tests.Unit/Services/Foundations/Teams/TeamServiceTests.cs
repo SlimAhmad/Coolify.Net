@@ -5,6 +5,8 @@
 
 using System.Linq.Expressions;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.Teams;
@@ -39,9 +41,19 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Teams
         private static ExternalTeam CreateRandomExternalTeam() =>
             new ExternalTeam
             {
-                Id = GetRandomId(),
+                Id = new Random().Next(1, 9999),
                 Name = GetRandomString(),
                 Description = GetRandomString(),
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+
+        private static ExternalTeamMember CreateRandomExternalTeamMember() =>
+            new ExternalTeamMember
+            {
+                Id = new Random().Next(1, 9999),
+                Name = GetRandomString(),
+                Email = GetRandomString(),
                 CreatedAt = DateTimeOffset.UtcNow,
                 UpdatedAt = DateTimeOffset.UtcNow
             };
@@ -56,24 +68,12 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Teams
                 UpdatedAt = externalTeam.UpdatedAt
             };
 
-        private static ExternalTeamMember CreateRandomExternalTeamMember() =>
-            new ExternalTeamMember
-            {
-                Uuid = GetRandomString(),
-                Name = GetRandomString(),
-                Email = GetRandomString(),
-                Role = GetRandomString(),
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-
         private static TeamMember ConvertToTeamMember(ExternalTeamMember externalTeamMember) =>
             new TeamMember
             {
-                Uuid = externalTeamMember.Uuid,
+                Id = externalTeamMember.Id,
                 Name = externalTeamMember.Name,
                 Email = externalTeamMember.Email,
-                Role = externalTeamMember.Role,
                 CreatedAt = externalTeamMember.CreatedAt,
                 UpdatedAt = externalTeamMember.UpdatedAt
             };

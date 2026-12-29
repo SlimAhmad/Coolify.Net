@@ -54,20 +54,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
             string invalidText)
         {
             // given
-            var invalidServer = new Server
-            {
-                Name = invalidText,
-                Ip = invalidText,
-                User = invalidText
-            };
+            var invalidServer = new Server();
+            invalidServer.Uuid = invalidText;
 
             var invalidServerException =
                 new InvalidServerException(
                     message: "Invalid server. Please fix the errors and try again.");
 
-            invalidServerException.UpsertDataList(key: nameof(Server.Name), value: "Text is required");
-            invalidServerException.UpsertDataList(key: nameof(Server.Ip), value: "Text is required");
-            invalidServerException.UpsertDataList(key: nameof(Server.User), value: "Text is required");
+            invalidServerException.UpsertDataList(key: nameof(Server.Uuid), value: "Text is required");
 
             var expectedServerValidationException =
                 new ServerValidationException(

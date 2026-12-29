@@ -38,6 +38,15 @@ namespace Coolify.Net.Services.Foundations.Projects
                 message: "Invalid project. Please fix the errors and try again.",
                 (Rule: IsInvalid(environmentNameOrUuid), Parameter: nameof(environmentNameOrUuid)));
 
+        private void ValidateProjectOnModify(Project project)
+        {
+            ValidateProjectIsNotNull(project);
+
+            Validate(
+                message: "Invalid project. Please fix the errors and try again.",
+                (Rule: IsInvalid(project.Uuid), Parameter: nameof(Project.Uuid)));
+        }
+
         private static void ValidateProjectIsNotNull(Project project)
         {
             if (project is null)

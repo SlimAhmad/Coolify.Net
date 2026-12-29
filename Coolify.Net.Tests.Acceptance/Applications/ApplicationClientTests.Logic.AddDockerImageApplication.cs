@@ -26,8 +26,7 @@ namespace Coolify.Net.Tests.Acceptance.Applications
                     .WithBodyAsJson(new
                     {
                         uuid = applicationUuid,
-                        name = applicationName,
-                        docker_image = "nginx:latest"
+                        domains = "https://example.com"
                     }));
 
             var inputApplication = new Application
@@ -35,7 +34,9 @@ namespace Coolify.Net.Tests.Acceptance.Applications
                 Name = applicationName,
                 ServerUuid = GetRandomString(),
                 ProjectUuid = GetRandomString(),
-                DockerImage = "nginx:latest"
+                DockerRegistryImageName = "nginx",
+                DockerRegistryImageTag = "latest",
+                PortsExposes = "80"
             };
 
             // when
@@ -44,7 +45,7 @@ namespace Coolify.Net.Tests.Acceptance.Applications
 
             // then
             actualApplication.Uuid.Should().Be(applicationUuid);
-            actualApplication.DockerImage.Should().Be("nginx:latest");
+            actualApplication.Domains.Should().Be("https://example.com");
 
             this.clientBroker.Server
                 .FindLogEntries(Request.Create().WithPath("/api/v1/applications/dockerimage").UsingPost())

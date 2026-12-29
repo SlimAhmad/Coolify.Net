@@ -3,7 +3,6 @@
 // FREE TO USE TO CONNECT THE WORLD
 // ---------------------------------------------------------------
 
-using Coolify.Net.Models.Foundations.Servers;
 using Coolify.Net.Models.Foundations.Servers.Exceptions;
 using FluentAssertions;
 using Moq;
@@ -16,7 +15,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         [InlineData(null)]
         [InlineData("")]
         [InlineData("  ")]
-        public async Task ShouldThrowValidationExceptionOnRetrieveValidationWhenServerUuidIsInvalidAndLogItAsync(
+        public async Task ShouldThrowValidationExceptionOnStartValidationWhenServerUuidIsInvalidAndLogItAsync(
             string invalidServerUuid)
         {
             // given
@@ -34,12 +33,12 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                     innerException: invalidServerException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(invalidServerUuid);
+            ValueTask startServerValidationTask =
+                this.serverService.StartServerValidationAsync(invalidServerUuid);
 
             ServerValidationException actualServerValidationException =
                 await Assert.ThrowsAsync<ServerValidationException>(
-                    retrieveServerValidationTask.AsTask);
+                    startServerValidationTask.AsTask);
 
             // then
             actualServerValidationException.Should().BeEquivalentTo(expectedServerValidationException);

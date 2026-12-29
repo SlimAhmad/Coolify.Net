@@ -29,7 +29,9 @@ namespace Coolify.Net.Services.Foundations.PrivateKeys
                 throw await CreateAndLogValidationExceptionAsync(invalidPrivateKeyException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidPrivateKeyException =
                     new InvalidPrivateKeyException(

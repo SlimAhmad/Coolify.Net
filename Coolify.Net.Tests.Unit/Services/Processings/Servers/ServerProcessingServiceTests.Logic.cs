@@ -113,27 +113,6 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Servers
         }
 
         [Fact]
-        public async Task ShouldRetrieveServerValidationAsync()
-        {
-            Server randomServer = CreateRandomServer();
-            string inputServerUuid = randomServer.Uuid;
-
-            this.serverServiceMock
-                .Setup(service => service.RetrieveServerValidationAsync(inputServerUuid, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(randomServer);
-
-            Server actualServer = await this.serverProcessingService.RetrieveServerValidationAsync(inputServerUuid);
-
-            actualServer.Should().BeEquivalentTo(randomServer);
-
-            this.serverServiceMock.Verify(service =>
-                service.RetrieveServerValidationAsync(inputServerUuid, It.IsAny<CancellationToken>()), Times.Once);
-
-            this.serverServiceMock.VerifyNoOtherCalls();
-            this.loggingBrokerMock.VerifyNoOtherCalls();
-        }
-
-        [Fact]
         public async Task ShouldRetrieveServerResourcesAsync()
         {
             string inputServerUuid = GetRandomString();
@@ -172,6 +151,24 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Servers
 
             this.serverServiceMock.Verify(service =>
                 service.RetrieveServerDomainsAsync(inputServerUuid, It.IsAny<CancellationToken>()), Times.Once);
+
+            this.serverServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldStartServerValidationAsync()
+        {
+            string inputServerUuid = GetRandomString();
+
+            this.serverServiceMock
+                .Setup(service => service.StartServerValidationAsync(inputServerUuid, It.IsAny<CancellationToken>()))
+                .Returns(ValueTask.CompletedTask);
+
+            await this.serverProcessingService.StartServerValidationAsync(inputServerUuid);
+
+            this.serverServiceMock.Verify(
+                service => service.StartServerValidationAsync(inputServerUuid, It.IsAny<CancellationToken>()), Times.Once);
 
             this.serverServiceMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();

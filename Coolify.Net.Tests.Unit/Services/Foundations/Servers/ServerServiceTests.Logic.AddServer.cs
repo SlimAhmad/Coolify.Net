@@ -43,30 +43,5 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
-
-        private static ExternalServer ConvertToExternalServer(Server server) =>
-            new ExternalServer
-            {
-                Uuid = server.Uuid,
-                Name = server.Name,
-                Description = server.Description,
-                Ip = server.Ip,
-                User = server.User,
-                Port = server.Port,
-                PrivateKeyUuid = server.PrivateKeyUuid,
-                ProxyEnabled = server.ProxyEnabled,
-                ProxyType = server.ProxyType
-            };
-
-        private static bool IsSameExternalServer(ExternalServer actual, ExternalServer expected) =>
-            actual.Uuid == expected.Uuid
-            && actual.Name == expected.Name
-            && actual.Description == expected.Description
-            && actual.Ip == expected.Ip
-            && actual.User == expected.User
-            && actual.Port == expected.Port
-            && actual.PrivateKeyUuid == expected.PrivateKeyUuid
-            && actual.ProxyEnabled == expected.ProxyEnabled
-            && actual.ProxyType == expected.ProxyType;
     }
 }

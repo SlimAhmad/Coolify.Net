@@ -25,9 +25,9 @@ namespace Coolify.Net.Tests.Acceptance.Databases
                     .UsingGet())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new[]
+                    .WithBodyAsJson(new
                     {
-                        new { uuid = GetRandomString(), status = "success" }
+                        executions = new[] { new { uuid = GetRandomString(), status = "success" } }
                     }));
 
             // when

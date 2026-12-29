@@ -26,6 +26,16 @@ namespace Coolify.Net.Services.Foundations.PrivateKeys
                 message: "Invalid private key. Please fix the errors and try again.",
                 (Rule: IsInvalid(privateKeyUuid), Parameter: nameof(privateKeyUuid)));
 
+        private void ValidatePrivateKeyOnModify(PrivateKey privateKey)
+        {
+            ValidatePrivateKeyIsNotNull(privateKey);
+
+            Validate(
+                message: "Invalid private key. Please fix the errors and try again.",
+                (Rule: IsInvalid(privateKey.Uuid), Parameter: nameof(PrivateKey.Uuid)),
+                (Rule: IsInvalid(privateKey.PrivateKeyValue), Parameter: nameof(PrivateKey.PrivateKeyValue)));
+        }
+
         private static void ValidatePrivateKeyIsNotNull(PrivateKey privateKey)
         {
             if (privateKey is null)

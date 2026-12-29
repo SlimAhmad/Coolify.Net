@@ -16,8 +16,8 @@ namespace Coolify.Net.Tests.Acceptance.Systems
         {
             // given
             this.clientBroker.Server
-                .Given(Request.Create().WithPath("/api/v1/healthcheck").UsingGet())
-                .RespondWith(Response.Create().WithStatusCode(200));
+                .Given(Request.Create().WithPath("/api/v1/health").UsingGet())
+                .RespondWith(Response.Create().WithStatusCode(200).WithBody("OK"));
 
             // when
             bool isHealthy =
@@ -27,7 +27,7 @@ namespace Coolify.Net.Tests.Acceptance.Systems
             isHealthy.Should().BeTrue();
 
             this.clientBroker.Server
-                .FindLogEntries(Request.Create().WithPath("/api/v1/healthcheck").UsingGet())
+                .FindLogEntries(Request.Create().WithPath("/api/v1/health").UsingGet())
                 .Should().ContainSingle();
         }
     }

@@ -93,43 +93,6 @@ namespace Coolify.Net.Clients.Systems
             }
         }
 
-        public async ValueTask<bool> EnableApiAsync(
-            CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                return await this.systemProcessingService.EnableApiAsync(cancellationToken);
-            }
-            catch (SystemProcessingValidationException systemValidationException)
-            {
-                throw CreateSystemClientValidationException(
-                    systemValidationException.InnerException as Xeption);
-            }
-            catch (SystemProcessingDependencyValidationException systemDependencyValidationException)
-            {
-                throw CreateSystemClientValidationException(
-                    systemDependencyValidationException.InnerException as Xeption);
-            }
-            catch (SystemProcessingDependencyException systemDependencyException)
-            {
-                throw CreateSystemClientDependencyException(
-                    systemDependencyException.InnerException as Xeption);
-            }
-            catch (SystemProcessingServiceException systemServiceException)
-            {
-                throw CreateSystemClientDependencyException(
-                    systemServiceException.InnerException as Xeption);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception exception)
-            {
-                throw CreateSystemClientServiceException(exception as Xeption);
-            }
-        }
-
         public async ValueTask<bool> DisableApiAsync(
             CancellationToken cancellationToken = default)
         {

@@ -22,7 +22,7 @@ namespace Coolify.Net.Tests.Acceptance.Teams
                     .WithStatusCode(200)
                     .WithBodyAsJson(new[]
                     {
-                        new { uuid = Guid.NewGuid().ToString(), name = "Jane Doe", role = "owner" }
+                        new { id = 7, name = "Jane Doe", email = "member@example.com" }
                     }));
 
             // when
@@ -30,7 +30,7 @@ namespace Coolify.Net.Tests.Acceptance.Teams
                 await this.clientBroker.Client.Teams.RetrieveCurrentTeamMembersAsync();
 
             // then
-            actualMembers.Should().ContainSingle(member => member.Role == "owner");
+            actualMembers.Should().ContainSingle(member => member.Id == 7);
 
             this.clientBroker.Server
                 .FindLogEntries(Request.Create().WithPath("/api/v1/teams/current/members").UsingGet())

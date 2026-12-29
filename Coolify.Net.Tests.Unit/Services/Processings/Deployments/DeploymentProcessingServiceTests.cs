@@ -30,6 +30,6 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Deployments
         private static string GetRandomString() => Guid.NewGuid().ToString();
 
         private static Deployment CreateRandomDeployment() =>
-            new Deployment { Uuid = GetRandomString(), ApplicationUuid = GetRandomString() };
+            new Deployment { Uuid = GetRandomString(), ApplicationId = GetRandomString() };
     }
 }
