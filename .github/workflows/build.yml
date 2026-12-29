@@ -1,0 +1,83 @@
+name: Coolify.Net
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    - closed
+    branches:
+    - main
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.101
+    - name: Restore
+      run: dotnet restore
+    - name: Build
+      run: dotnet build --no-restore
+    - name: Test - Unit
+      run: dotnet test Coolify.Net.Tests.Unit --no-build --verbosity normal
+    - name: Test - Acceptance
+      run: dotnet test Coolify.Net.Tests.Acceptance --no-build --verbosity normal
+  add_tag:
+    name: Tag and Release
+    runs-on: ubuntu-latest
+    needs:
+    - build
+    if: needs.build.result == 'success' && github.event.pull_request.merged && github.event.pull_request.base.ref == 'main' && startsWith(github.event.pull_request.title, 'RELEASES:') && contains(github.event.pull_request.labels.*.name, 'RELEASES')
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event.pull_request.merge_commit_sha }}
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.101
+    - name: Create GitHub Tag And Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        MERGE_COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+      run: >-
+        version=$(dotnet msbuild Coolify.Net/Coolify.Net.csproj -getProperty:Version)
+
+        dotnet msbuild Coolify.Net/Coolify.Net.csproj -getProperty:PackageReleaseNotes > release-notes.txt
+
+        gh release create "v$version" --target "$MERGE_COMMIT" --title "Release - v$version" --notes-file release-notes.txt
+      shell: bash
+    permissions:
+      contents: write
+  publish:
+    name: Publish to NuGet
+    runs-on: ubuntu-latest
+    needs:
+    - add_tag
+    if: needs.add_tag.result == 'success'
+    steps:
+    - name: Check out
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event.pull_request.merge_commit_sha }}
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.0.101
+    - name: Restore
+      run: dotnet restore
+    - name: Build And Pack
+      run: dotnet build Coolify.Net/Coolify.Net.csproj --no-restore --configuration Release
+    - name: Push NuGet Package
+      env:
+        NUGET_ACCESS: ${{ secrets.NUGET_ACCESS }}
+      run: dotnet nuget push "Coolify.Net/bin/Release/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_ACCESS" --skip-duplicate
