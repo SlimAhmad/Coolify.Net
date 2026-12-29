@@ -124,5 +124,64 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Servers
             this.serverServiceMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnAddRegistryWhenServerRegistryIsNullAndLogItAsync()
+        {
+            string someServerUuid = GetRandomString();
+            ServerRegistry nullRegistry = null;
+
+            var nullServerProcessingException =
+                new NullServerProcessingException(message: "Server registry is null.");
+
+            var expectedServerProcessingValidationException =
+                new ServerProcessingValidationException(
+                    message: "Server processing validation error occurred, fix the errors and try again.",
+                    innerException: nullServerProcessingException);
+
+            ValueTask addRegistryTask =
+                this.serverProcessingService.AddServerRegistryAsync(someServerUuid, nullRegistry);
+
+            ServerProcessingValidationException actualException =
+                await Assert.ThrowsAsync<ServerProcessingValidationException>(addRegistryTask.AsTask);
+
+            actualException.Should().BeEquivalentTo(expectedServerProcessingValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.serverServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnRemoveRegistryWhenRegistryHostIsInvalidAndLogItAsync(
+            string invalidRegistryHost)
+        {
+            var invalidServerProcessingException =
+                new InvalidServerProcessingException(message: "Registry host is invalid.");
+
+            var expectedServerProcessingValidationException =
+                new ServerProcessingValidationException(
+                    message: "Server processing validation error occurred, fix the errors and try again.",
+                    innerException: invalidServerProcessingException);
+
+            ValueTask removeRegistryTask =
+                this.serverProcessingService.RemoveServerRegistryAsync(serverUuid: GetRandomString(), invalidRegistryHost);
+
+            ServerProcessingValidationException actualException =
+                await Assert.ThrowsAsync<ServerProcessingValidationException>(removeRegistryTask.AsTask);
+
+            actualException.Should().BeEquivalentTo(expectedServerProcessingValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.serverServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

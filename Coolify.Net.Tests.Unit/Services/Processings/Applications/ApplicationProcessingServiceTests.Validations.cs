@@ -99,5 +99,93 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Applications
             this.applicationServiceMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnAddStorageWhenApplicationStorageIsNullAndLogItAsync()
+        {
+            string someApplicationUuid = GetRandomString();
+            ApplicationStorage nullApplicationStorage = null;
+
+            var nullApplicationProcessingException =
+                new NullApplicationProcessingException(message: "Application storage is null.");
+
+            var expectedApplicationProcessingValidationException =
+                new ApplicationProcessingValidationException(
+                    message: "Application processing validation error occurred, fix the errors and try again.",
+                    innerException: nullApplicationProcessingException);
+
+            ValueTask<ApplicationStorage> addStorageTask =
+                this.applicationProcessingService.AddApplicationStorageAsync(someApplicationUuid, nullApplicationStorage);
+
+            ApplicationProcessingValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationProcessingValidationException>(addStorageTask.AsTask);
+
+            actualException.Should().BeEquivalentTo(expectedApplicationProcessingValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyStorageWhenApplicationStorageIsNullAndLogItAsync()
+        {
+            string someApplicationUuid = GetRandomString();
+            ApplicationStorage nullApplicationStorage = null;
+
+            var nullApplicationProcessingException =
+                new NullApplicationProcessingException(message: "Application storage is null.");
+
+            var expectedApplicationProcessingValidationException =
+                new ApplicationProcessingValidationException(
+                    message: "Application processing validation error occurred, fix the errors and try again.",
+                    innerException: nullApplicationProcessingException);
+
+            ValueTask<ApplicationStorage> modifyStorageTask =
+                this.applicationProcessingService.ModifyApplicationStorageAsync(someApplicationUuid, nullApplicationStorage);
+
+            ApplicationProcessingValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationProcessingValidationException>(modifyStorageTask.AsTask);
+
+            actualException.Should().BeEquivalentTo(expectedApplicationProcessingValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnRemoveStorageWhenStorageUuidIsInvalidAndLogItAsync(
+            string invalidStorageUuid)
+        {
+            var invalidApplicationProcessingException =
+                new InvalidApplicationProcessingException(message: "Storage uuid is invalid.");
+
+            var expectedApplicationProcessingValidationException =
+                new ApplicationProcessingValidationException(
+                    message: "Application processing validation error occurred, fix the errors and try again.",
+                    innerException: invalidApplicationProcessingException);
+
+            ValueTask removeStorageTask =
+                this.applicationProcessingService.RemoveApplicationStorageAsync(applicationUuid: GetRandomString(), invalidStorageUuid);
+
+            ApplicationProcessingValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationProcessingValidationException>(removeStorageTask.AsTask);
+
+            actualException.Should().BeEquivalentTo(expectedApplicationProcessingValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

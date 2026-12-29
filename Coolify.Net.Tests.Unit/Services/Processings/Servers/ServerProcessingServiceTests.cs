@@ -31,5 +31,8 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Servers
 
         private static Server CreateRandomServer() =>
             new Server { Uuid = GetRandomString(), Name = GetRandomString() };
+
+        private static ServerRegistry CreateRandomServerRegistry() =>
+            new ServerRegistry { Registry = GetRandomString(), Username = GetRandomString() };
     }
 }

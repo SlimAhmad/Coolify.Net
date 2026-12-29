@@ -73,6 +73,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 UpdatedAt = DateTimeOffset.UtcNow
             };
 
+        private static ServerRegistry CreateRandomServerRegistry() =>
+            new ServerRegistry
+            {
+                Registry = GetRandomString(),
+                Username = GetRandomString(),
+                Password = GetRandomString()
+            };
+
         private static Server CreateRandomServer() =>
             ConvertToServer(CreateRandomExternalServer());
 

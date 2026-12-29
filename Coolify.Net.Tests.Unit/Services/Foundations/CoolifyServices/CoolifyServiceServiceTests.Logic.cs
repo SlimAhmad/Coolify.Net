@@ -95,12 +95,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
         public async Task ShouldModifyCoolifyServiceAsync()
         {
             CoolifyService inputCoolifyService = CreateRandomCoolifyService();
+            ExternalCoolifyService inputExternal = ConvertToExternalCoolifyServiceOnModify(inputCoolifyService);
             ExternalCoolifyService returnedExternalCoolifyService = CreateRandomExternalCoolifyService();
             CoolifyService expectedCoolifyService = ConvertToCoolifyService(returnedExternalCoolifyService);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PatchServiceAsync(
-                    It.IsAny<ExternalCoolifyService>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalCoolifyService>(external => IsSameExternalCoolifyService(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalCoolifyService);
 
             CoolifyService actualCoolifyService =
@@ -109,7 +111,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
             actualCoolifyService.Should().BeEquivalentTo(expectedCoolifyService);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PatchServiceAsync(It.IsAny<ExternalCoolifyService>(), It.IsAny<CancellationToken>()),
+                broker.PatchServiceAsync(
+                    It.Is<ExternalCoolifyService>(external => IsSameExternalCoolifyService(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -166,12 +170,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
         {
             string inputServiceUuid = GetRandomString();
             EnvironmentVariable inputEnvironmentVariable = CreateRandomEnvironmentVariable();
+            ExternalEnvironmentVariable inputExternal = ConvertToExternalEnvironmentVariable(inputEnvironmentVariable);
             ExternalEnvironmentVariable returnedExternalEnvironmentVariable = CreateRandomExternalEnvironmentVariable();
             EnvironmentVariable expectedEnvironmentVariable = ConvertToEnvironmentVariable(returnedExternalEnvironmentVariable);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostServiceEnvVarAsync(
-                    inputServiceUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()))
+                    inputServiceUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalEnvironmentVariable);
 
             EnvironmentVariable actualEnvironmentVariable =
@@ -181,7 +188,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PostServiceEnvVarAsync(
-                    inputServiceUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()),
+                    inputServiceUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -193,12 +202,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
         {
             string inputServiceUuid = GetRandomString();
             EnvironmentVariable inputEnvironmentVariable = CreateRandomEnvironmentVariable();
+            ExternalEnvironmentVariable inputExternal = ConvertToExternalEnvironmentVariable(inputEnvironmentVariable);
             ExternalEnvironmentVariable returnedExternalEnvironmentVariable = CreateRandomExternalEnvironmentVariable();
             EnvironmentVariable expectedEnvironmentVariable = ConvertToEnvironmentVariable(returnedExternalEnvironmentVariable);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PatchServiceEnvVarAsync(
-                    inputServiceUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()))
+                    inputServiceUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalEnvironmentVariable);
 
             EnvironmentVariable actualEnvironmentVariable =
@@ -208,7 +220,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PatchServiceEnvVarAsync(
-                    inputServiceUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()),
+                    inputServiceUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();

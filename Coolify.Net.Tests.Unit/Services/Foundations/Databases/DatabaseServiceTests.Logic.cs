@@ -61,20 +61,212 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
         public async Task ShouldAddPostgreSqlDatabaseAsync()
         {
             PostgreSqlDatabase inputDatabase = CreateRandomPostgreSqlDatabase();
+            ExternalPostgreSqlDatabase inputExternal = ConvertToExternalPostgreSqlDatabase(inputDatabase);
             ExternalPostgreSqlDatabase returnedExternalDatabase = CreateRandomExternalPostgreSqlDatabase();
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostPostgreSqlDatabaseAsync(
-                    It.IsAny<ExternalPostgreSqlDatabase>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalPostgreSqlDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalDatabase);
 
             PostgreSqlDatabase actualDatabase = await this.databaseService.AddPostgreSqlDatabaseAsync(inputDatabase);
 
-            actualDatabase.Uuid.Should().Be(returnedExternalDatabase.Uuid);
-            actualDatabase.PostgresUser.Should().Be(returnedExternalDatabase.PostgresUser);
+            actualDatabase.Should().BeEquivalentTo(ConvertToPostgreSqlDatabase(returnedExternalDatabase));
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PostPostgreSqlDatabaseAsync(It.IsAny<ExternalPostgreSqlDatabase>(), It.IsAny<CancellationToken>()),
+                broker.PostPostgreSqlDatabaseAsync(
+                    It.Is<ExternalPostgreSqlDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddMySqlDatabaseAsync()
+        {
+            MySqlDatabase inputDatabase = CreateRandomMySqlDatabase();
+            ExternalMySqlDatabase inputExternal = ConvertToExternalMySqlDatabase(inputDatabase);
+            ExternalMySqlDatabase returnedExternalDatabase = CreateRandomExternalMySqlDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostMySqlDatabaseAsync(
+                    It.Is<ExternalMySqlDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            MySqlDatabase actualDatabase = await this.databaseService.AddMySqlDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToMySqlDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostMySqlDatabaseAsync(
+                    It.Is<ExternalMySqlDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddMariaDbDatabaseAsync()
+        {
+            MariaDbDatabase inputDatabase = CreateRandomMariaDbDatabase();
+            ExternalMariaDbDatabase inputExternal = ConvertToExternalMariaDbDatabase(inputDatabase);
+            ExternalMariaDbDatabase returnedExternalDatabase = CreateRandomExternalMariaDbDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostMariaDbDatabaseAsync(
+                    It.Is<ExternalMariaDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            MariaDbDatabase actualDatabase = await this.databaseService.AddMariaDbDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToMariaDbDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostMariaDbDatabaseAsync(
+                    It.Is<ExternalMariaDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddMongoDbDatabaseAsync()
+        {
+            MongoDbDatabase inputDatabase = CreateRandomMongoDbDatabase();
+            ExternalMongoDbDatabase inputExternal = ConvertToExternalMongoDbDatabase(inputDatabase);
+            ExternalMongoDbDatabase returnedExternalDatabase = CreateRandomExternalMongoDbDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostMongoDbDatabaseAsync(
+                    It.Is<ExternalMongoDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            MongoDbDatabase actualDatabase = await this.databaseService.AddMongoDbDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToMongoDbDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostMongoDbDatabaseAsync(
+                    It.Is<ExternalMongoDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddRedisDatabaseAsync()
+        {
+            RedisDatabase inputDatabase = CreateRandomRedisDatabase();
+            ExternalRedisDatabase inputExternal = ConvertToExternalRedisDatabase(inputDatabase);
+            ExternalRedisDatabase returnedExternalDatabase = CreateRandomExternalRedisDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostRedisDatabaseAsync(
+                    It.Is<ExternalRedisDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            RedisDatabase actualDatabase = await this.databaseService.AddRedisDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToRedisDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostRedisDatabaseAsync(
+                    It.Is<ExternalRedisDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddClickHouseDatabaseAsync()
+        {
+            ClickHouseDatabase inputDatabase = CreateRandomClickHouseDatabase();
+            ExternalClickHouseDatabase inputExternal = ConvertToExternalClickHouseDatabase(inputDatabase);
+            ExternalClickHouseDatabase returnedExternalDatabase = CreateRandomExternalClickHouseDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostClickHouseDatabaseAsync(
+                    It.Is<ExternalClickHouseDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            ClickHouseDatabase actualDatabase = await this.databaseService.AddClickHouseDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToClickHouseDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostClickHouseDatabaseAsync(
+                    It.Is<ExternalClickHouseDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddDragonflyDatabaseAsync()
+        {
+            DragonflyDatabase inputDatabase = CreateRandomDragonflyDatabase();
+            ExternalDragonflyDatabase inputExternal = ConvertToExternalDragonflyDatabase(inputDatabase);
+            ExternalDragonflyDatabase returnedExternalDatabase = CreateRandomExternalDragonflyDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostDragonflyDatabaseAsync(
+                    It.Is<ExternalDragonflyDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            DragonflyDatabase actualDatabase = await this.databaseService.AddDragonflyDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToDragonflyDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostDragonflyDatabaseAsync(
+                    It.Is<ExternalDragonflyDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddKeyDbDatabaseAsync()
+        {
+            KeyDbDatabase inputDatabase = CreateRandomKeyDbDatabase();
+            ExternalKeyDbDatabase inputExternal = ConvertToExternalKeyDbDatabase(inputDatabase);
+            ExternalKeyDbDatabase returnedExternalDatabase = CreateRandomExternalKeyDbDatabase();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostKeyDbDatabaseAsync(
+                    It.Is<ExternalKeyDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalDatabase);
+
+            KeyDbDatabase actualDatabase = await this.databaseService.AddKeyDbDatabaseAsync(inputDatabase);
+
+            actualDatabase.Should().BeEquivalentTo(ConvertToKeyDbDatabase(returnedExternalDatabase));
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostKeyDbDatabaseAsync(
+                    It.Is<ExternalKeyDbDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -85,11 +277,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
         public async Task ShouldModifyDatabaseAsync()
         {
             Database inputDatabase = ConvertToDatabase(CreateRandomExternalDatabase());
+            ExternalDatabase inputExternal = ConvertToExternalDatabaseOnModify(inputDatabase);
             ExternalDatabase returnedExternalDatabase = CreateRandomExternalDatabase();
             Database expectedDatabase = ConvertToDatabase(returnedExternalDatabase);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.PatchDatabaseAsync(It.IsAny<ExternalDatabase>(), It.IsAny<CancellationToken>()))
+                .Setup(broker => broker.PatchDatabaseAsync(
+                    It.Is<ExternalDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalDatabase);
 
             Database actualDatabase = await this.databaseService.ModifyDatabaseAsync(inputDatabase);
@@ -97,7 +292,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
             actualDatabase.Should().BeEquivalentTo(expectedDatabase);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PatchDatabaseAsync(It.IsAny<ExternalDatabase>(), It.IsAny<CancellationToken>()), Times.Once);
+                broker.PatchDatabaseAsync(
+                    It.Is<ExternalDatabase>(external => IsSameExternalDatabase(external, inputExternal)),
+                    It.IsAny<CancellationToken>()), Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
@@ -136,7 +333,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
             IEnumerable<DatabaseBackup> actualBackups =
                 await this.databaseService.RetrieveAllBackupsAsync(inputDatabaseUuid);
 
-            actualBackups.Should().HaveCount(3);
+            actualBackups.Should().BeEquivalentTo(randomExternalBackups.Select(ConvertToDatabaseBackup));
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.GetDatabaseBackupsAsync(inputDatabaseUuid, It.IsAny<CancellationToken>()), Times.Once);
@@ -150,20 +347,25 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
         {
             string inputDatabaseUuid = GetRandomString();
             DatabaseBackup inputBackup = CreateRandomDatabaseBackup();
+            ExternalDatabaseBackup inputExternal = ConvertToExternalDatabaseBackup(inputBackup);
             ExternalDatabaseBackup returnedExternalBackup = CreateRandomExternalDatabaseBackup();
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostDatabaseBackupAsync(
-                    inputDatabaseUuid, It.IsAny<ExternalDatabaseBackup>(), It.IsAny<CancellationToken>()))
+                    inputDatabaseUuid,
+                    It.Is<ExternalDatabaseBackup>(external => IsSameExternalDatabaseBackup(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalBackup);
 
             DatabaseBackup actualBackup = await this.databaseService.AddBackupAsync(inputDatabaseUuid, inputBackup);
 
-            actualBackup.Uuid.Should().Be(returnedExternalBackup.Uuid);
+            actualBackup.Should().BeEquivalentTo(ConvertToDatabaseBackup(returnedExternalBackup));
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PostDatabaseBackupAsync(
-                    inputDatabaseUuid, It.IsAny<ExternalDatabaseBackup>(), It.IsAny<CancellationToken>()),
+                    inputDatabaseUuid,
+                    It.Is<ExternalDatabaseBackup>(external => IsSameExternalDatabaseBackup(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -175,20 +377,27 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
         {
             string inputDatabaseUuid = GetRandomString();
             DatabaseBackup inputBackup = CreateRandomDatabaseBackup();
+            ExternalDatabaseBackup inputExternal = ConvertToExternalDatabaseBackup(inputBackup);
             ExternalDatabaseBackup returnedExternalBackup = CreateRandomExternalDatabaseBackup();
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PatchDatabaseBackupAsync(
-                    inputDatabaseUuid, inputBackup.Uuid, It.IsAny<ExternalDatabaseBackup>(), It.IsAny<CancellationToken>()))
+                    inputDatabaseUuid,
+                    inputBackup.Uuid,
+                    It.Is<ExternalDatabaseBackup>(external => IsSameExternalDatabaseBackup(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalBackup);
 
             DatabaseBackup actualBackup = await this.databaseService.ModifyBackupAsync(inputDatabaseUuid, inputBackup);
 
-            actualBackup.Uuid.Should().Be(returnedExternalBackup.Uuid);
+            actualBackup.Should().BeEquivalentTo(ConvertToDatabaseBackup(returnedExternalBackup));
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PatchDatabaseBackupAsync(
-                    inputDatabaseUuid, inputBackup.Uuid, It.IsAny<ExternalDatabaseBackup>(), It.IsAny<CancellationToken>()),
+                    inputDatabaseUuid,
+                    inputBackup.Uuid,
+                    It.Is<ExternalDatabaseBackup>(external => IsSameExternalDatabaseBackup(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -233,7 +442,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
             IEnumerable<BackupExecution> actualExecutions =
                 await this.databaseService.RetrieveAllBackupExecutionsAsync(inputDatabaseUuid, inputBackupUuid);
 
-            actualExecutions.Should().HaveCount(3);
+            actualExecutions.Should().BeEquivalentTo(randomExecutions.Select(ConvertToBackupExecution));
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.GetDatabaseBackupExecutionsAsync(inputDatabaseUuid, inputBackupUuid, It.IsAny<CancellationToken>()),
