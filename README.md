@@ -20,7 +20,7 @@ without hand-writing HTTP calls.
   "Coolify/the network failed" from "something unexpected happened"
 - Two ways to consume it: a single `CoolifyClient` object for scripts/console apps, or an
   `AddCoolifyClient(...)` extension for apps that already run their own DI container
-- Targets `net10.0`
+- Targets `net11.0`
 
 ## Installation
 
@@ -156,6 +156,8 @@ await coolify.Applications.AddApplicationStorageAsync(application.Uuid, new Appl
 
 ## Upgrading from 1.x
 
+Version 2.1.0 targets .NET 11 only and otherwise has the same API as 2.0.0.
+
 Version 2.0.0 follows the API of Coolify 4.7. The changes that need edits in your code:
 
 | 1.x | 2.0.0 |
@@ -208,6 +210,27 @@ dotnet test Coolify.Net.Tests.Acceptance
 isolation. `Coolify.Net.Tests.Acceptance` emulates the Coolify REST API with
 [WireMock.Net](https://github.com/WireMock-Net/WireMock.Net) and drives the full stack
 through `CoolifyClient` end to end — no live Coolify instance required.
+
+## Building and releasing
+
+The GitHub Actions workflows in `.github/workflows` are generated with
+[ADotNet](https://github.com/hassanhabib/ADotNet). Change
+`Coolify.Net.Infrastructure/Services/ScriptGenerationService.cs`, not the YAML, then run:
+
+```bash
+dotnet run --project Coolify.Net.Infrastructure
+```
+
+Every push and pull request to `main` builds the solution and runs both test projects.
+To publish a new version to NuGet:
+
+1. Raise `Version`, `AssemblyVersion` and `FileVersion`, and update `PackageReleaseNotes`,
+   in `Coolify.Net/Coolify.Net.csproj`.
+2. Open a pull request whose title starts with `RELEASES:`. It gets the `RELEASES` label by itself.
+3. Merge it. Once the tests pass, the workflow tags the commit, creates the GitHub release
+   and pushes the package.
+
+Publishing needs one repository secret, `NUGET_ACCESS`: a NuGet API key that may push `Coolify.Net`.
 
 ## License
 
