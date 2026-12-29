@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coolify.Net\Coolify.Net.csproj" />
+    <ProjectReference Include="..\Coolify.Net.Provision\Coolify.Net.Provision.csproj" />
   </ItemGroup>
 
 </Project>
