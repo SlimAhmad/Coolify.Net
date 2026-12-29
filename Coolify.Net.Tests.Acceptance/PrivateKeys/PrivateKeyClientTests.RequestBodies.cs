@@ -32,5 +32,27 @@ namespace Coolify.Net.Tests.Acceptance.PrivateKeys
                 path: "/api/v1/security/keys",
                 expectedBody: new { name = "deploy", private_key = "key" });
         }
+
+        [Fact]
+        public async Task ShouldSendOnlyAcceptedFieldsOnModifyPrivateKeyAsync()
+        {
+            // given
+            var inputPrivateKey = new PrivateKey { Uuid = "key", Name = "deploy", PrivateKeyValue = "value" };
+
+            this.clientBroker.Server
+                .Given(Request.Create().WithPath("/api/v1/security/keys/key").UsingMethod("PATCH"))
+                .RespondWith(Response.Create()
+                    .WithStatusCode(201)
+                    .WithBodyAsJson(new { uuid = GetRandomString() }));
+
+            // when
+            await this.clientBroker.Client.PrivateKeys.ModifyPrivateKeyAsync(inputPrivateKey);
+
+            // then
+            this.clientBroker.VerifyRequestBody(
+                method: "PATCH",
+                path: "/api/v1/security/keys/key",
+                expectedBody: new { name = "deploy", private_key = "value" });
+        }
     }
 }
