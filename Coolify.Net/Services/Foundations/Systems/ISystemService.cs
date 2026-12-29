@@ -11,7 +11,6 @@ namespace Coolify.Net.Services.Foundations.Systems
     {
         ValueTask<SystemInfo> RetrieveVersionAsync(CancellationToken cancellationToken = default);
         ValueTask<bool> CheckHealthAsync(CancellationToken cancellationToken = default);
-        ValueTask<bool> EnableApiAsync(CancellationToken cancellationToken = default);
         ValueTask<bool> DisableApiAsync(CancellationToken cancellationToken = default);
     }
 }

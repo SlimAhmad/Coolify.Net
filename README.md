@@ -86,15 +86,15 @@ public class ServerReportService(IServerClient serverClient)
 
 | Client               | Use it to...                                                                 |
 | -------------------- | ----------------------------------------------------------------------------- |
-| `Servers`             | Provision/list/update/remove servers, validate reachability, list resources & domains |
+| `Servers`             | Provision/list/update/remove servers, start validation, list resources & domains, log in to container registries |
 | `Projects`            | Manage projects and their environments                                       |
-| `Applications`        | Deploy apps from public/private Git repos, Dockerfiles, or Docker images; manage env vars; start/stop/restart |
+| `Applications`        | Deploy apps from public/private Git repos, Dockerfiles, or Docker images; manage env vars and persistent storages; start/stop/restart |
 | `Databases`           | Provision PostgreSQL, MySQL, MariaDB, MongoDB, Redis, ClickHouse, Dragonfly, or KeyDB databases; manage backups; start/stop/restart |
 | `CoolifyServices`     | Deploy one-click services; manage env vars; start/stop/restart               |
 | `Deployments`         | Trigger, monitor, and cancel deployments                                     |
 | `Teams`               | Read teams and team membership                                               |
 | `PrivateKeys`         | Manage SSH private keys used to connect to servers                          |
-| `System`              | Check instance version, health, and enable/disable the API                   |
+| `System`              | Check instance version and health, and disable the API                   |
 
 ## Example: provisioning a Postgres database
 
@@ -119,6 +119,56 @@ A complete, runnable provisioning example (project → environment → PostgreSQ
 website app → API app) lives in [`Coolify.Net.Provision`](Coolify.Net.Provision), modeled
 as a console app you can point at your own Coolify instance via `appSettings.json`.
 
+Running it again updates what already exists instead of creating a second copy. The `down`
+environments are emptied and removed, and the project goes with them once nothing else is left in it.
+
+## Good to know
+
+- **Only what you set is sent.** Properties left `null` are omitted, so an update changes nothing
+  you did not mention. Read-only properties (`Status`, `CreatedAt`...) and create-only ones
+  (`ServerUuid`, `ProjectUuid`...) are never sent on updates.
+- **Creates and updates return little more than the `Uuid`**, because that is all Coolify answers.
+  Retrieve the resource when you need the rest.
+- **File contents are plain text.** `Dockerfile`, `DockerComposeRaw`, `CustomLabels` and the
+  database `*Conf` properties are encoded for Coolify by the library.
+- **A project or environment must be empty before it can be removed.** `RetrieveEnvironmentAsync`
+  lists what one environment holds. Coolify leaves ClickHouse, Dragonfly and KeyDB databases out of that list.
+
+```csharp
+var application = await coolify.Applications.AddDockerImageApplicationAsync(new Application
+{
+    Name = "web",
+    DockerRegistryImageName = "ghcr.io/example/web",
+    DockerRegistryImageTag = "1.2.3",
+    PortsExposes = "8080",
+    ServerUuid = server.Uuid,
+    ProjectUuid = project.Uuid,
+    EnvironmentName = "production"
+});
+
+await coolify.Applications.AddApplicationStorageAsync(application.Uuid, new ApplicationStorage
+{
+    StorageType = StorageTypes.Persistent,
+    Name = "data",
+    MountPath = "/data"
+});
+```
+
+## Upgrading from 1.x
+
+Version 2.0.0 follows the API of Coolify 4.7. The changes that need edits in your code:
+
+| 1.x | 2.0.0 |
+| --- | --- |
+| `Application.Fqdn` | `Application.Domains` |
+| `Application.DockerImage` | `Application.DockerRegistryImageName` and `DockerRegistryImageTag` |
+| `bool`, `int` and date properties | Nullable, so that "not set" can be told apart from `false` or `0` |
+| `Servers.RetrieveServerValidationAsync` | `Servers.StartServerValidationAsync`, which returns nothing: Coolify validates in the background |
+| `System.EnableApiAsync` | Removed: a disabled API cannot answer the call |
+| `Deployment.ApplicationUuid`, `ServerUuid`, `Branch` | `ResourceUuid`, `ApplicationId`, `ApplicationName`, `ServerId`, `ServerName` |
+| `TeamMember.Uuid`, `Role` | `TeamMember.Id` |
+| `Server.ProxyEnabled`, `CoolifyEnvironment.ProjectUuid`, `DatabaseBackup.DatabaseUuid`, `BackupExecution.BackupUuid` | Removed: Coolify never returns them |
+
 ## Error handling
 
 Every client method can throw one of three exception types, letting you handle each
@@ -131,7 +181,8 @@ try
 }
 catch (ServerClientValidationException ex)
 {
-    // the input you gave was invalid — inspect ex.InnerException.Data for field errors
+    // the input you gave was invalid — inspect ex.InnerException.Data for field errors,
+    // or ex.ToString() for the reason when Coolify itself refused it (400, 409 or 422)
 }
 catch (ServerClientDependencyException ex)
 {

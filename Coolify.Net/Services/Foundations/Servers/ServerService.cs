@@ -65,7 +65,7 @@ namespace Coolify.Net.Services.Foundations.Servers
             TryCatch(async () =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                ValidateServer(server);
+                ValidateServerOnModify(server);
 
                 ExternalServer externalServer = ConvertToExternalServer(server);
 
@@ -83,17 +83,14 @@ namespace Coolify.Net.Services.Foundations.Servers
                 await this.coolifyApiBroker.DeleteServerAsync(serverUuid, cancellationToken);
             });
 
-        public ValueTask<Server> RetrieveServerValidationAsync(
+        public ValueTask StartServerValidationAsync(
             string serverUuid, CancellationToken cancellationToken = default) =>
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     ValidateServerUuid(serverUuid);
 
-                    ExternalServer externalServer =
-                        await this.coolifyApiBroker.GetValidateServerAsync(serverUuid, cancellationToken);
-
-                    return ConvertToServer(externalServer);
+                    await this.coolifyApiBroker.PostServerValidationAsync(serverUuid, cancellationToken);
                 });
 
         public ValueTask<IEnumerable<object>> RetrieveServerResourcesAsync(
@@ -116,6 +113,44 @@ namespace Coolify.Net.Services.Foundations.Servers
                     return await this.coolifyApiBroker.GetServerDomainsAsync(serverUuid, cancellationToken);
                 });
 
+        public ValueTask<IEnumerable<ServerRegistry>> RetrieveAllServerRegistriesAsync(
+            string serverUuid, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+
+                    ExternalServerRegistryCollection externalRegistries =
+                        await this.coolifyApiBroker.GetServerRegistriesAsync(serverUuid, cancellationToken);
+
+                    return externalRegistries.Registries.Select(ConvertToServerRegistry);
+                });
+
+        public ValueTask AddServerRegistryAsync(
+            string serverUuid, ServerRegistry registry, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+                    ValidateServerRegistry(registry);
+
+                    ExternalServerRegistry externalRegistry = ConvertToExternalServerRegistry(registry);
+
+                    await this.coolifyApiBroker.PostServerRegistryAsync(
+                        serverUuid, externalRegistry, cancellationToken);
+                });
+
+        public ValueTask RemoveServerRegistryAsync(
+            string serverUuid, string registryHost, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+                    ValidateRegistryHost(registryHost);
+
+                    await this.coolifyApiBroker.DeleteServerRegistryAsync(serverUuid, registryHost, cancellationToken);
+                });
+
         // ---- Conversion helpers ----
 
         private static Server ConvertToServer(ExternalServer externalServer) =>
@@ -128,25 +163,15 @@ namespace Coolify.Net.Services.Foundations.Servers
                 User = externalServer.User,
                 Port = externalServer.Port,
                 PrivateKeyUuid = externalServer.PrivateKeyUuid,
-                ProxyEnabled = externalServer.ProxyEnabled,
-                ProxyType = externalServer.ProxyType,
-                IsReachable = externalServer.IsReachable,
-                IsUsable = externalServer.IsUsable,
+                ProxyType = externalServer.ProxyType ?? externalServer.Proxy?.Type,
+                IsReachable = externalServer.IsReachable ?? externalServer.Settings?.IsReachable,
+                IsUsable = externalServer.IsUsable ?? externalServer.Settings?.IsUsable,
                 CreatedAt = externalServer.CreatedAt,
                 UpdatedAt = externalServer.UpdatedAt,
 
-                Settings = externalServer.Settings is null ? null : new ServerSetting
-                {
-                    IsBuildServer = externalServer.Settings.IsBuildServer,
-                    IsSwarmManager = externalServer.Settings.IsSwarmManager,
-                    IsSwarmWorker = externalServer.Settings.IsSwarmWorker,
-                    SentinelEnabled = externalServer.Settings.SentinelEnabled,
-                    SentinelToken = externalServer.Settings.SentinelToken,
-                    IsReachable = externalServer.Settings.IsReachable,
-                    IsUsable = externalServer.Settings.IsUsable,
-                    CreatedAt = externalServer.Settings.CreatedAt,
-                    UpdatedAt = externalServer.Settings.UpdatedAt
-                }
+                Settings = externalServer.Settings is null
+                    ? null
+                    : ConvertToServerSetting(externalServer.Settings)
             };
 
         private static ExternalServer ConvertToExternalServer(Server server) =>
@@ -159,8 +184,40 @@ namespace Coolify.Net.Services.Foundations.Servers
                 User = server.User,
                 Port = server.Port,
                 PrivateKeyUuid = server.PrivateKeyUuid,
-                ProxyEnabled = server.ProxyEnabled,
-                ProxyType = server.ProxyType
+                ProxyType = server.ProxyType,
+                IsBuildServer = server.IsBuildServer,
+                InstantValidate = server.InstantValidate
+            };
+
+        private static ServerSetting ConvertToServerSetting(ExternalServerSetting externalServerSetting) =>
+            new ServerSetting
+            {
+                IsBuildServer = externalServerSetting.IsBuildServer,
+                IsSwarmManager = externalServerSetting.IsSwarmManager,
+                IsSwarmWorker = externalServerSetting.IsSwarmWorker,
+                SentinelEnabled = externalServerSetting.SentinelEnabled,
+                SentinelToken = externalServerSetting.SentinelToken,
+                IsReachable = externalServerSetting.IsReachable,
+                IsUsable = externalServerSetting.IsUsable,
+                CreatedAt = externalServerSetting.CreatedAt,
+                UpdatedAt = externalServerSetting.UpdatedAt
+            };
+
+        private static ServerRegistry ConvertToServerRegistry(ExternalServerRegistry externalServerRegistry) =>
+            new ServerRegistry
+            {
+                Registry = externalServerRegistry.Registry,
+                Username = externalServerRegistry.Username,
+                LoggedIn = externalServerRegistry.LoggedIn,
+                Source = externalServerRegistry.Source
+            };
+
+        private static ExternalServerRegistry ConvertToExternalServerRegistry(ServerRegistry registry) =>
+            new ExternalServerRegistry
+            {
+                Registry = registry.Registry,
+                Username = registry.Username,
+                Password = registry.Password
             };
     }
 }

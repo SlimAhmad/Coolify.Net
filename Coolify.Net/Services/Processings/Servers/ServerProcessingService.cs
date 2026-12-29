@@ -67,14 +67,14 @@ namespace Coolify.Net.Services.Processings.Servers
                 await this.serverService.RemoveServerAsync(serverUuid, cancellationToken);
             });
 
-        public ValueTask<Server> RetrieveServerValidationAsync(
+        public ValueTask StartServerValidationAsync(
             string serverUuid, CancellationToken cancellationToken = default) =>
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     ValidateServerUuid(serverUuid);
 
-                    return await this.serverService.RetrieveServerValidationAsync(serverUuid, cancellationToken);
+                    await this.serverService.StartServerValidationAsync(serverUuid, cancellationToken);
                 });
 
         public ValueTask<IEnumerable<object>> RetrieveServerResourcesAsync(
@@ -95,6 +95,38 @@ namespace Coolify.Net.Services.Processings.Servers
                     ValidateServerUuid(serverUuid);
 
                     return await this.serverService.RetrieveServerDomainsAsync(serverUuid, cancellationToken);
+                });
+
+        public ValueTask<IEnumerable<ServerRegistry>> RetrieveAllServerRegistriesAsync(
+            string serverUuid, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+
+                    return await this.serverService.RetrieveAllServerRegistriesAsync(serverUuid, cancellationToken);
+                });
+
+        public ValueTask AddServerRegistryAsync(
+            string serverUuid, ServerRegistry registry, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+                    ValidateServerRegistryIsNotNull(registry);
+
+                    await this.serverService.AddServerRegistryAsync(serverUuid, registry, cancellationToken);
+                });
+
+        public ValueTask RemoveServerRegistryAsync(
+            string serverUuid, string registryHost, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateServerUuid(serverUuid);
+                    ValidateRegistryHost(registryHost);
+
+                    await this.serverService.RemoveServerRegistryAsync(serverUuid, registryHost, cancellationToken);
                 });
     }
 }

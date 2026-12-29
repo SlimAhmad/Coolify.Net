@@ -28,7 +28,9 @@ namespace Coolify.Net.Services.Foundations.Teams
                 throw await CreateAndLogValidationExceptionAsync(invalidTeamException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidTeamException =
                     new InvalidTeamException(

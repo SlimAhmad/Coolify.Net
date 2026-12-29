@@ -5,6 +5,8 @@
 
 using System.Linq.Expressions;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.Servers;
@@ -45,31 +47,52 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 Description = GetRandomString(),
                 Ip = GetRandomString(),
                 User = GetRandomString(),
-                Port = GetRandomNumber(),
+                Port = new Random().Next(1, 9999),
                 PrivateKeyUuid = GetRandomString(),
-                ProxyEnabled = true,
                 ProxyType = GetRandomString(),
+                IsBuildServer = true,
+                InstantValidate = true,
                 IsReachable = true,
                 IsUsable = true,
                 CreatedAt = DateTimeOffset.UtcNow,
                 UpdatedAt = DateTimeOffset.UtcNow,
+                Settings = CreateRandomExternalServerSetting()
+            };
 
-                Settings = new ExternalServerSetting
-                {
-                    IsBuildServer = true,
-                    IsSwarmManager = false,
-                    IsSwarmWorker = false,
-                    SentinelEnabled = true,
-                    SentinelToken = GetRandomString(),
-                    IsReachable = true,
-                    IsUsable = true,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                    UpdatedAt = DateTimeOffset.UtcNow
-                }
+        private static ExternalServerSetting CreateRandomExternalServerSetting() =>
+            new ExternalServerSetting
+            {
+                IsBuildServer = true,
+                IsSwarmManager = true,
+                IsSwarmWorker = true,
+                SentinelEnabled = true,
+                SentinelToken = GetRandomString(),
+                IsReachable = true,
+                IsUsable = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+
+        private static ServerRegistry CreateRandomServerRegistry() =>
+            new ServerRegistry
+            {
+                Registry = GetRandomString(),
+                Username = GetRandomString(),
+                Password = GetRandomString()
             };
 
         private static Server CreateRandomServer() =>
             ConvertToServer(CreateRandomExternalServer());
+
+        private static ExternalServerRegistry CreateRandomExternalServerRegistry() =>
+            new ExternalServerRegistry
+            {
+                Registry = GetRandomString(),
+                Username = GetRandomString(),
+                Password = GetRandomString(),
+                LoggedIn = true,
+                Source = GetRandomString()
+            };
 
         private static Server ConvertToServer(ExternalServer externalServer) =>
             new Server
@@ -81,26 +104,69 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 User = externalServer.User,
                 Port = externalServer.Port,
                 PrivateKeyUuid = externalServer.PrivateKeyUuid,
-                ProxyEnabled = externalServer.ProxyEnabled,
-                ProxyType = externalServer.ProxyType,
-                IsReachable = externalServer.IsReachable,
-                IsUsable = externalServer.IsUsable,
+                ProxyType = externalServer.ProxyType ?? externalServer.Proxy?.Type,
+                IsReachable = externalServer.IsReachable ?? externalServer.Settings?.IsReachable,
+                IsUsable = externalServer.IsUsable ?? externalServer.Settings?.IsUsable,
                 CreatedAt = externalServer.CreatedAt,
                 UpdatedAt = externalServer.UpdatedAt,
 
-                Settings = externalServer.Settings is null ? null : new ServerSetting
-                {
-                    IsBuildServer = externalServer.Settings.IsBuildServer,
-                    IsSwarmManager = externalServer.Settings.IsSwarmManager,
-                    IsSwarmWorker = externalServer.Settings.IsSwarmWorker,
-                    SentinelEnabled = externalServer.Settings.SentinelEnabled,
-                    SentinelToken = externalServer.Settings.SentinelToken,
-                    IsReachable = externalServer.Settings.IsReachable,
-                    IsUsable = externalServer.Settings.IsUsable,
-                    CreatedAt = externalServer.Settings.CreatedAt,
-                    UpdatedAt = externalServer.Settings.UpdatedAt
-                }
+                Settings = externalServer.Settings is null
+                    ? null
+                    : ConvertToServerSetting(externalServer.Settings)
             };
+
+        private static ExternalServer ConvertToExternalServer(Server server) =>
+            new ExternalServer
+            {
+                Uuid = server.Uuid,
+                Name = server.Name,
+                Description = server.Description,
+                Ip = server.Ip,
+                User = server.User,
+                Port = server.Port,
+                PrivateKeyUuid = server.PrivateKeyUuid,
+                ProxyType = server.ProxyType,
+                IsBuildServer = server.IsBuildServer,
+                InstantValidate = server.InstantValidate
+            };
+
+        private static ServerSetting ConvertToServerSetting(ExternalServerSetting externalServerSetting) =>
+            new ServerSetting
+            {
+                IsBuildServer = externalServerSetting.IsBuildServer,
+                IsSwarmManager = externalServerSetting.IsSwarmManager,
+                IsSwarmWorker = externalServerSetting.IsSwarmWorker,
+                SentinelEnabled = externalServerSetting.SentinelEnabled,
+                SentinelToken = externalServerSetting.SentinelToken,
+                IsReachable = externalServerSetting.IsReachable,
+                IsUsable = externalServerSetting.IsUsable,
+                CreatedAt = externalServerSetting.CreatedAt,
+                UpdatedAt = externalServerSetting.UpdatedAt
+            };
+
+        private static ServerRegistry ConvertToServerRegistry(ExternalServerRegistry externalServerRegistry) =>
+            new ServerRegistry
+            {
+                Registry = externalServerRegistry.Registry,
+                Username = externalServerRegistry.Username,
+                LoggedIn = externalServerRegistry.LoggedIn,
+                Source = externalServerRegistry.Source
+            };
+
+        private static ExternalServerRegistry ConvertToExternalServerRegistry(ServerRegistry registry) =>
+            new ExternalServerRegistry
+            {
+                Registry = registry.Registry,
+                Username = registry.Username,
+                Password = registry.Password
+            };
+
+        private static bool IsSameExternalServer(ExternalServer actual, ExternalServer expected) =>
+            actual.Uuid == expected.Uuid
+            && JsonSerializer.Serialize(actual) == JsonSerializer.Serialize(expected);
+
+        private static bool IsSameExternalServerRegistry(ExternalServerRegistry actual, ExternalServerRegistry expected) =>
+            JsonSerializer.Serialize(actual) == JsonSerializer.Serialize(expected);
 
         private static HttpRequestException CreateHttpRequestException(HttpStatusCode statusCode) =>
             new HttpRequestException(

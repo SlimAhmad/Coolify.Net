@@ -68,7 +68,7 @@ namespace Coolify.Net.Services.Foundations.PrivateKeys
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ValidatePrivateKey(privateKey);
+                    ValidatePrivateKeyOnModify(privateKey);
 
                     ExternalPrivateKey externalPrivateKey = ConvertToExternalPrivateKey(privateKey);
 
@@ -107,8 +107,7 @@ namespace Coolify.Net.Services.Foundations.PrivateKeys
                 Uuid = privateKey.Uuid,
                 Name = privateKey.Name,
                 Description = privateKey.Description,
-                PrivateKeyValue = privateKey.PrivateKeyValue,
-                TeamId = privateKey.TeamId
+                PrivateKeyValue = privateKey.PrivateKeyValue
             };
     }
 }

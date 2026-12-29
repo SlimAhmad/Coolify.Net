@@ -26,9 +26,7 @@ namespace Coolify.Net.Tests.Acceptance.Projects
                     .WithStatusCode(201)
                     .WithBodyAsJson(new
                     {
-                        uuid = environmentUuid,
-                        name = environmentName,
-                        project_uuid = projectUuid
+                        uuid = environmentUuid
                     }));
 
             var inputEnvironment = new CoolifyEnvironment { Name = environmentName };
@@ -39,8 +37,6 @@ namespace Coolify.Net.Tests.Acceptance.Projects
 
             // then
             actualEnvironment.Uuid.Should().Be(environmentUuid);
-            actualEnvironment.ProjectUuid.Should().Be(projectUuid);
-            actualEnvironment.Name.Should().Be(environmentName);
 
             this.clientBroker.Server
                 .FindLogEntries(Request.Create().WithPath($"/api/v1/projects/{projectUuid}/environments").UsingPost())

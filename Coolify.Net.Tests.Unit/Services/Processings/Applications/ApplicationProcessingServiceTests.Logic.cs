@@ -387,5 +387,103 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Applications
             this.applicationServiceMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldRetrieveAllApplicationStoragesAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            IEnumerable<ApplicationStorage> randomApplicationStorages =
+                Enumerable.Range(0, 3).Select(_ => CreateRandomApplicationStorage());
+
+            this.applicationServiceMock
+                .Setup(service => service.RetrieveAllApplicationStoragesAsync(inputApplicationUuid, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(randomApplicationStorages);
+
+            IEnumerable<ApplicationStorage> actualApplicationStorages =
+                await this.applicationProcessingService.RetrieveAllApplicationStoragesAsync(inputApplicationUuid);
+
+            actualApplicationStorages.Should().BeEquivalentTo(randomApplicationStorages);
+
+            this.applicationServiceMock.Verify(service =>
+                service.RetrieveAllApplicationStoragesAsync(inputApplicationUuid, It.IsAny<CancellationToken>()), Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            ApplicationStorage inputApplicationStorage = CreateRandomApplicationStorage();
+            ApplicationStorage randomApplicationStorage = CreateRandomApplicationStorage();
+
+            this.applicationServiceMock
+                .Setup(service => service.AddApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorage, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(randomApplicationStorage);
+
+            ApplicationStorage actualApplicationStorage =
+                await this.applicationProcessingService.AddApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorage);
+
+            actualApplicationStorage.Should().BeEquivalentTo(randomApplicationStorage);
+
+            this.applicationServiceMock.Verify(service =>
+                service.AddApplicationStorageAsync(inputApplicationUuid, inputApplicationStorage, It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldModifyApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            ApplicationStorage inputApplicationStorage = CreateRandomApplicationStorage();
+            ApplicationStorage randomApplicationStorage = CreateRandomApplicationStorage();
+
+            this.applicationServiceMock
+                .Setup(service => service.ModifyApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorage, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(randomApplicationStorage);
+
+            ApplicationStorage actualApplicationStorage =
+                await this.applicationProcessingService.ModifyApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorage);
+
+            actualApplicationStorage.Should().BeEquivalentTo(randomApplicationStorage);
+
+            this.applicationServiceMock.Verify(service =>
+                service.ModifyApplicationStorageAsync(inputApplicationUuid, inputApplicationStorage, It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRemoveApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            string inputApplicationStorageUuid = GetRandomString();
+
+            this.applicationServiceMock
+                .Setup(service => service.RemoveApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorageUuid, It.IsAny<CancellationToken>()))
+                .Returns(ValueTask.CompletedTask);
+
+            await this.applicationProcessingService.RemoveApplicationStorageAsync(
+                inputApplicationUuid, inputApplicationStorageUuid);
+
+            this.applicationServiceMock.Verify(service =>
+                service.RemoveApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorageUuid, It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.applicationServiceMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

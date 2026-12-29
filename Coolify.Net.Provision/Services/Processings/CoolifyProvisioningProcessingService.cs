@@ -10,7 +10,6 @@ using Coolify.Net.Provision.Brokers.Configurations;
 using Coolify.Net.Provision.Models.Configurations;
 using Coolify.Net.Provision.Services.Foundations.CoolifyProvisions;
 
-
 namespace Coolify.Net.Provision.Services.Processings
 {
     public class CoolifyProvisioningProcessingService : ICoolifyProvisioningProcessingService
@@ -52,7 +51,7 @@ namespace Coolify.Net.Provision.Services.Processings
                         environment,
                         project);
 
-                PostgreSqlDatabase postgres = await this.coolifyProvisionService
+                Database postgres = await this.coolifyProvisionService
                     .ProvisionPostgresDatabaseAsync(
                         configuration.ProjectName,
                         environment,
@@ -61,7 +60,7 @@ namespace Coolify.Net.Provision.Services.Processings
                         coolifyEnvironment,
                         configuration.Postgres);
 
-                RedisDatabase redis = await this.coolifyProvisionService
+                Database redis = await this.coolifyProvisionService
                     .ProvisionRedisDatabaseAsync(
                         configuration.ProjectName,
                         environment,
@@ -97,12 +96,14 @@ namespace Coolify.Net.Provision.Services.Processings
 
             foreach (string environment in environments)
             {
-                Project project = await this.coolifyProvisionService
-                    .ProvisionProjectAsync(configuration.ProjectName);
-
-                await this.coolifyProvisionService.DeprovisionProjectAsync(
+                await this.coolifyProvisionService.DeprovisionEnvironmentAsync(
                     configuration.ProjectName,
-                    project);
+                    environment);
+            }
+
+            if (environments.Any())
+            {
+                await this.coolifyProvisionService.DeprovisionProjectAsync(configuration.ProjectName);
             }
         }
 

@@ -48,23 +48,6 @@ namespace Coolify.Net.Tests.Unit.Clients.Systems
         }
 
         [Fact]
-        public async Task ShouldEnableApiAsync()
-        {
-            this.systemServiceMock
-                .Setup(service => service.EnableApiAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(true);
-
-            bool actualResult = await this.systemClient.EnableApiAsync();
-
-            actualResult.Should().BeTrue();
-
-            this.systemServiceMock.Verify(
-                service => service.EnableApiAsync(It.IsAny<CancellationToken>()), Times.Once);
-
-            this.systemServiceMock.VerifyNoOtherCalls();
-        }
-
-        [Fact]
         public async Task ShouldDisableApiAsync()
         {
             this.systemServiceMock

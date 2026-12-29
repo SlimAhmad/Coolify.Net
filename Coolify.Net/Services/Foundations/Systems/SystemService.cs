@@ -44,22 +44,13 @@ namespace Coolify.Net.Services.Foundations.Systems
                     return await this.coolifyApiBroker.GetHealthCheckAsync(cancellationToken);
                 });
 
-        public ValueTask<bool> EnableApiAsync(
-            CancellationToken cancellationToken = default) =>
-                TryCatch(async () =>
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    return await this.coolifyApiBroker.GetEnableApiAsync(cancellationToken);
-                });
-
         public ValueTask<bool> DisableApiAsync(
             CancellationToken cancellationToken = default) =>
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    return await this.coolifyApiBroker.GetDisableApiAsync(cancellationToken);
+                    return await this.coolifyApiBroker.PostDisableApiAsync(cancellationToken);
                 });
 
         // ---- Conversion helpers ----

@@ -20,7 +20,7 @@ namespace Coolify.Net.Tests.Acceptance.Systems
                 .Given(Request.Create().WithPath("/api/v1/version").UsingGet())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new { version = "4.0.0" }));
+                    .WithBody("4.0.0"));
 
             // when
             SystemInfo actualSystemInfo =

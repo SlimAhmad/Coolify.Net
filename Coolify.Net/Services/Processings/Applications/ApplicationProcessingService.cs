@@ -208,5 +208,52 @@ namespace Coolify.Net.Services.Processings.Applications
 
                     await this.applicationService.RestartApplicationAsync(applicationUuid, cancellationToken);
                 });
+
+        public ValueTask<IEnumerable<ApplicationStorage>> RetrieveAllApplicationStoragesAsync(
+            string applicationUuid, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateApplicationUuid(applicationUuid);
+
+                    return await this.applicationService.RetrieveAllApplicationStoragesAsync(
+                        applicationUuid, cancellationToken);
+                });
+
+        public ValueTask<ApplicationStorage> AddApplicationStorageAsync(
+            string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateApplicationUuid(applicationUuid);
+                    ValidateApplicationStorageIsNotNull(storage);
+
+                    return await this.applicationService.AddApplicationStorageAsync(
+                        applicationUuid, storage, cancellationToken);
+                });
+
+        public ValueTask<ApplicationStorage> ModifyApplicationStorageAsync(
+            string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateApplicationUuid(applicationUuid);
+                    ValidateApplicationStorageIsNotNull(storage);
+
+                    return await this.applicationService.ModifyApplicationStorageAsync(
+                        applicationUuid, storage, cancellationToken);
+                });
+
+        public ValueTask RemoveApplicationStorageAsync(
+            string applicationUuid, string storageUuid, CancellationToken cancellationToken = default) =>
+                TryCatch(async () =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    ValidateApplicationUuid(applicationUuid);
+                    ValidateStorageUuid(storageUuid);
+
+                    await this.applicationService.RemoveApplicationStorageAsync(
+                        applicationUuid, storageUuid, cancellationToken);
+                });
     }
 }

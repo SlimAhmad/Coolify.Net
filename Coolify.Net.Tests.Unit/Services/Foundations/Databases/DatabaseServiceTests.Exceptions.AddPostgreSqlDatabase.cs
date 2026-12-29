@@ -14,12 +14,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
 {
     public partial class DatabaseServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddPostgreSqlDatabaseIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddPostgreSqlDatabaseIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             PostgreSqlDatabase someDatabase = CreateRandomPostgreSqlDatabase();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             DatabaseDependencyValidationException expectedException =
                 CreateInvalidDatabaseDependencyValidationException(httpRequestException);

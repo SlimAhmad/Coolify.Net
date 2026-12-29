@@ -3,7 +3,12 @@
 // FREE TO USE TO CONNECT THE WORLD
 // ---------------------------------------------------------------
 
+using Coolify.Net.Models.Externals.Applications;
+using Coolify.Net.Models.Externals.CoolifyServices;
+using Coolify.Net.Models.Externals.Databases;
 using Coolify.Net.Models.Externals.Projects;
+using Coolify.Net.Models.Foundations.Applications;
+using Coolify.Net.Models.Foundations.CoolifyServices;
 using Coolify.Net.Models.Foundations.Projects;
 using FluentAssertions;
 using Moq;
@@ -252,16 +257,49 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Projects
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
 
-        private static bool IsSameExternalProject(ExternalProject actual, ExternalProject expected) =>
-            actual.Uuid == expected.Uuid
-            && actual.Name == expected.Name
-            && actual.Description == expected.Description;
+        [Fact]
+        public async Task ShouldRetrieveEnvironmentWithItsResourcesAsync()
+        {
+            // given
+            string inputProjectUuid = GetRandomString();
+            string inputEnvironmentNameOrUuid = GetRandomString();
+            ExternalCoolifyEnvironment returnedExternalEnvironment = CreateRandomExternalEnvironment();
 
-        private static bool IsSameExternalEnvironment(
-            ExternalCoolifyEnvironment actual, ExternalCoolifyEnvironment expected) =>
-                actual.Uuid == expected.Uuid
-                && actual.Name == expected.Name
-                && actual.Description == expected.Description
-                && actual.ProjectUuid == expected.ProjectUuid;
+            returnedExternalEnvironment.Applications =
+                [new ExternalApplication { Uuid = "application", Name = "web", Status = "running" }];
+
+            returnedExternalEnvironment.Services =
+                [new ExternalCoolifyService { Uuid = "service", Name = "plausible", Status = "exited" }];
+
+            returnedExternalEnvironment.Postgresqls = [new ExternalDatabase { Uuid = "postgresql" }];
+            returnedExternalEnvironment.Redis = [new ExternalDatabase { Uuid = "redis" }];
+            returnedExternalEnvironment.Mongodbs = [new ExternalDatabase { Uuid = "mongodb" }];
+            returnedExternalEnvironment.Mysqls = [new ExternalDatabase { Uuid = "mysql" }];
+            returnedExternalEnvironment.Mariadbs = [new ExternalDatabase { Uuid = "mariadb" }];
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.GetEnvironmentAsync(inputProjectUuid, inputEnvironmentNameOrUuid))
+                .ReturnsAsync(returnedExternalEnvironment);
+
+            // when
+            CoolifyEnvironment actualEnvironment =
+                await this.projectService.RetrieveEnvironmentAsync(inputProjectUuid, inputEnvironmentNameOrUuid);
+
+            // then
+            actualEnvironment.Applications.Should().ContainSingle().Which.Should().BeEquivalentTo(
+                new Application { Uuid = "application", Name = "web", Status = "running" });
+
+            actualEnvironment.Services.Should().ContainSingle().Which.Should().BeEquivalentTo(
+                new CoolifyService { Uuid = "service", Name = "plausible", Status = "exited" });
+
+            actualEnvironment.Databases.Select(database => database.Uuid)
+                .Should().BeEquivalentTo("postgresql", "redis", "mongodb", "mysql", "mariadb");
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.GetEnvironmentAsync(inputProjectUuid, inputEnvironmentNameOrUuid), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

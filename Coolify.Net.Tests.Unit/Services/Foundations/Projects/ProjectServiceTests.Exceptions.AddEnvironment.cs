@@ -14,13 +14,16 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Projects
 {
     public partial class ProjectServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddEnvironmentIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddEnvironmentIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             string someProjectUuid = GetRandomString();
             CoolifyEnvironment someEnvironment = CreateRandomEnvironment();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             ProjectDependencyValidationException expectedProjectDependencyValidationException =
                 CreateInvalidProjectDependencyValidationException(httpRequestException);

@@ -27,5 +27,9 @@ namespace Coolify.Net.Brokers.CoolifyApis
         ValueTask PostApplicationStartAsync(string applicationUuid, CancellationToken cancellationToken = default);
         ValueTask PostApplicationStopAsync(string applicationUuid, CancellationToken cancellationToken = default);
         ValueTask PostApplicationRestartAsync(string applicationUuid, CancellationToken cancellationToken = default);
+        ValueTask<ExternalApplicationStorageCollection> GetApplicationStoragesAsync(string applicationUuid, CancellationToken cancellationToken = default);
+        ValueTask<ExternalApplicationStorage> PostApplicationStorageAsync(string applicationUuid, ExternalApplicationStorage storage, CancellationToken cancellationToken = default);
+        ValueTask<ExternalApplicationStorage> PatchApplicationStorageAsync(string applicationUuid, ExternalApplicationStorage storage, CancellationToken cancellationToken = default);
+        ValueTask DeleteApplicationStorageAsync(string applicationUuid, string storageUuid, CancellationToken cancellationToken = default);
     }
 }

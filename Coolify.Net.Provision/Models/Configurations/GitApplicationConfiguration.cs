@@ -10,5 +10,6 @@ namespace Coolify.Net.Provision.Models.Configurations
         public string GitRepository { get; set; }
         public string GitBranch { get; set; }
         public string BuildPack { get; set; }
+        public string PortsExposes { get; set; }
     }
 }

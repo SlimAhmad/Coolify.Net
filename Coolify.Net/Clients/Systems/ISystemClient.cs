@@ -19,8 +19,6 @@ namespace Coolify.Net.Clients.Systems
         /// <summary>Checks whether the Coolify instance is healthy.</summary>
         ValueTask<bool> CheckHealthAsync(CancellationToken cancellationToken = default);
 
-        /// <summary>Enables the Coolify API.</summary>
-        ValueTask<bool> EnableApiAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Disables the Coolify API.</summary>
         ValueTask<bool> DisableApiAsync(CancellationToken cancellationToken = default);

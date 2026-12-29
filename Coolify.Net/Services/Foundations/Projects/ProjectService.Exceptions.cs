@@ -29,7 +29,9 @@ namespace Coolify.Net.Services.Foundations.Projects
                 throw await CreateAndLogValidationExceptionAsync(invalidProjectException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidProjectException =
                     new InvalidProjectException(

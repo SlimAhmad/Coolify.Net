@@ -52,28 +52,10 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Systems
         }
 
         [Fact]
-        public async Task ShouldEnableApiAsync()
-        {
-            this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetEnableApiAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(true);
-
-            bool actualResult = await this.systemService.EnableApiAsync();
-
-            actualResult.Should().BeTrue();
-
-            this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetEnableApiAsync(It.IsAny<CancellationToken>()), Times.Once);
-
-            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
-            this.loggingBrokerMock.VerifyNoOtherCalls();
-        }
-
-        [Fact]
         public async Task ShouldDisableApiAsync()
         {
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetDisableApiAsync(It.IsAny<CancellationToken>()))
+                .Setup(broker => broker.PostDisableApiAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
 
             bool actualResult = await this.systemService.DisableApiAsync();
@@ -81,7 +63,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Systems
             actualResult.Should().BeTrue();
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetDisableApiAsync(It.IsAny<CancellationToken>()), Times.Once);
+                broker => broker.PostDisableApiAsync(It.IsAny<CancellationToken>()), Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();

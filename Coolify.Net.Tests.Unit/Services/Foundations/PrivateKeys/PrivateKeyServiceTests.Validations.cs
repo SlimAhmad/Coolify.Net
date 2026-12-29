@@ -142,5 +142,78 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.PrivateKeys
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyPrivateKeyWhenPrivateKeyIsNullAndLogItAsync()
+        {
+            // given
+            PrivateKey nullPrivateKey = null;
+
+            var nullPrivateKeyException = new NullPrivateKeyException(message: "Private key is null.");
+
+            var expectedPrivateKeyValidationException =
+                new PrivateKeyValidationException(
+                    message: "Private key validation error occurred, fix the errors and try again.",
+                    innerException: nullPrivateKeyException);
+
+            // when
+            ValueTask<PrivateKey> task =
+                this.privateKeyService.ModifyPrivateKeyAsync(nullPrivateKey);
+
+            PrivateKeyValidationException actualException =
+                await Assert.ThrowsAsync<PrivateKeyValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedPrivateKeyValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyPrivateKeyWhenPrivateKeyIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            var invalidPrivateKey = new PrivateKey
+            {
+                Uuid = invalidText,
+                PrivateKeyValue = invalidText
+            };
+
+            var invalidPrivateKeyException =
+                new InvalidPrivateKeyException(
+                    message: "Invalid private key. Please fix the errors and try again.");
+
+            invalidPrivateKeyException.UpsertDataList(key: nameof(PrivateKey.Uuid), value: "Text is required");
+            invalidPrivateKeyException.UpsertDataList(key: nameof(PrivateKey.PrivateKeyValue), value: "Text is required");
+
+            var expectedPrivateKeyValidationException =
+                new PrivateKeyValidationException(
+                    message: "Private key validation error occurred, fix the errors and try again.",
+                    innerException: invalidPrivateKeyException);
+
+            // when
+            ValueTask<PrivateKey> task =
+                this.privateKeyService.ModifyPrivateKeyAsync(invalidPrivateKey);
+
+            PrivateKeyValidationException actualException =
+                await Assert.ThrowsAsync<PrivateKeyValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedPrivateKeyValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

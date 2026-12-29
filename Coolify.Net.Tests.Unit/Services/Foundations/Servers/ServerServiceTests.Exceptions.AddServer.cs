@@ -14,12 +14,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
 {
     public partial class ServerServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnAddIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnAddIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             Server someServer = CreateRandomServer();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             ServerDependencyValidationException expectedServerDependencyValidationException =
                 CreateInvalidServerDependencyValidationException(httpRequestException);

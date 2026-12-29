@@ -5,7 +5,13 @@
 
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
+using Coolify.Net.Models.Externals.Applications;
+using Coolify.Net.Models.Externals.CoolifyServices;
+using Coolify.Net.Models.Externals.Databases;
 using Coolify.Net.Models.Externals.Projects;
+using Coolify.Net.Models.Foundations.Applications;
+using Coolify.Net.Models.Foundations.CoolifyServices;
+using Coolify.Net.Models.Foundations.Databases;
 using Coolify.Net.Models.Foundations.Projects;
 
 namespace Coolify.Net.Services.Foundations.Projects
@@ -66,7 +72,7 @@ namespace Coolify.Net.Services.Foundations.Projects
             TryCatch(async () =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                ValidateProject(project);
+                ValidateProjectOnModify(project);
 
                 ExternalProject externalProject = ConvertToExternalProject(project);
 
@@ -167,18 +173,59 @@ namespace Coolify.Net.Services.Foundations.Projects
                 Uuid = externalEnvironment.Uuid,
                 Name = externalEnvironment.Name,
                 Description = externalEnvironment.Description,
-                ProjectUuid = externalEnvironment.ProjectUuid,
                 CreatedAt = externalEnvironment.CreatedAt,
-                UpdatedAt = externalEnvironment.UpdatedAt
+                UpdatedAt = externalEnvironment.UpdatedAt,
+
+                Applications = externalEnvironment.Applications?.Select(externalApplication =>
+                    new Application
+                    {
+                        Uuid = externalApplication.Uuid,
+                        Name = externalApplication.Name,
+                        Status = externalApplication.Status
+                    }),
+
+                Databases = ConvertToDatabases(externalEnvironment),
+
+                Services = externalEnvironment.Services?.Select(externalService =>
+                    new CoolifyService
+                    {
+                        Uuid = externalService.Uuid,
+                        Name = externalService.Name,
+                        Status = externalService.Status
+                    })
             };
 
         private static ExternalCoolifyEnvironment ConvertToExternalEnvironment(CoolifyEnvironment environment) =>
             new ExternalCoolifyEnvironment
             {
                 Uuid = environment.Uuid,
-                Name = environment.Name,
-                Description = environment.Description,
-                ProjectUuid = environment.ProjectUuid
+                Name = environment.Name
             };
+
+        private static IEnumerable<Database> ConvertToDatabases(ExternalCoolifyEnvironment externalEnvironment)
+        {
+            IEnumerable<ExternalDatabase>[] externalDatabaseGroups =
+            [
+                externalEnvironment.Postgresqls,
+                externalEnvironment.Redis,
+                externalEnvironment.Mongodbs,
+                externalEnvironment.Mysqls,
+                externalEnvironment.Mariadbs
+            ];
+
+            if (externalDatabaseGroups.All(externalDatabases => externalDatabases is null))
+            {
+                return null;
+            }
+
+            return externalDatabaseGroups.Where(externalDatabases => externalDatabases is not null)
+                .SelectMany(externalDatabases => externalDatabases)
+                    .Select(externalDatabase => new Database
+                    {
+                        Uuid = externalDatabase.Uuid,
+                        Name = externalDatabase.Name,
+                        Status = externalDatabase.Status
+                    });
+        }
     }
 }

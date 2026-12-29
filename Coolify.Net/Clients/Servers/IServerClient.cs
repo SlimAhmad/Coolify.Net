@@ -28,13 +28,26 @@ namespace Coolify.Net.Clients.Servers
         /// <summary>Deprovisions and removes a server.</summary>
         ValueTask RemoveServerAsync(string serverUuid, CancellationToken cancellationToken = default);
 
-        /// <summary>Triggers SSH / Docker reachability validation.</summary>
-        ValueTask<Server> RetrieveServerValidationAsync(string serverUuid, CancellationToken cancellationToken = default);
+        /// <summary>Starts the SSH and Docker checks. Coolify runs them in the background: retrieve the server to see the result.</summary>
+        ValueTask StartServerValidationAsync(string serverUuid, CancellationToken cancellationToken = default);
 
         /// <summary>Lists all resources deployed on a server.</summary>
         ValueTask<IEnumerable<object>> RetrieveServerResourcesAsync(string serverUuid, CancellationToken cancellationToken = default);
 
         /// <summary>Lists all domains across resources on a server.</summary>
         ValueTask<IEnumerable<string>> RetrieveServerDomainsAsync(string serverUuid, CancellationToken cancellationToken = default);
+
+        /// <summary>Lists the Docker registries that a server is logged in to, or that its resources use.</summary>
+        ValueTask<IEnumerable<ServerRegistry>> RetrieveAllServerRegistriesAsync(string serverUuid, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Logs a server in to a Docker registry, so that it can pull private images. Coolify runs the login on
+        /// the server, so the server must be reachable, and the API token needs the write and deploy
+        /// permissions.
+        /// </summary>
+        ValueTask AddServerRegistryAsync(string serverUuid, ServerRegistry registry, CancellationToken cancellationToken = default);
+
+        /// <summary>Logs a server out of a Docker registry.</summary>
+        ValueTask RemoveServerRegistryAsync(string serverUuid, string registryHost, CancellationToken cancellationToken = default);
     }
 }

@@ -20,7 +20,7 @@ namespace Coolify.Net.Provision.Services.Foundations.CoolifyProvisions
             string environment,
             Project project);
 
-        ValueTask<PostgreSqlDatabase> ProvisionPostgresDatabaseAsync(
+        ValueTask<Database> ProvisionPostgresDatabaseAsync(
             string projectName,
             string environment,
             string serverUuid,
@@ -28,7 +28,7 @@ namespace Coolify.Net.Provision.Services.Foundations.CoolifyProvisions
             CoolifyEnvironment coolifyEnvironment,
             PostgresConfiguration postgresConfiguration);
 
-        ValueTask<RedisDatabase> ProvisionRedisDatabaseAsync(
+        ValueTask<Database> ProvisionRedisDatabaseAsync(
             string projectName,
             string environment,
             string serverUuid,
@@ -51,8 +51,11 @@ namespace Coolify.Net.Provision.Services.Foundations.CoolifyProvisions
             CoolifyEnvironment coolifyEnvironment,
             GitApplicationConfiguration webApiConfiguration);
 
-        ValueTask DeprovisionProjectAsync(
+        ValueTask DeprovisionEnvironmentAsync(
             string projectName,
-            Project project);
+            string environment);
+
+        ValueTask DeprovisionProjectAsync(
+            string projectName);
     }
 }

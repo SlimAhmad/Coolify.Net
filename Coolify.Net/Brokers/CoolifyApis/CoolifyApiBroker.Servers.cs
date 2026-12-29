@@ -31,9 +31,9 @@ namespace Coolify.Net.Brokers.CoolifyApis
             string serverUuid, CancellationToken cancellationToken = default) =>
                 await DeleteAsync($"{ServersRelativeUrl}/{serverUuid}", cancellationToken);
 
-        public async ValueTask<ExternalServer> GetValidateServerAsync(
+        public async ValueTask PostServerValidationAsync(
             string serverUuid, CancellationToken cancellationToken = default) =>
-                await GetAsync<ExternalServer>($"{ServersRelativeUrl}/{serverUuid}/validate", cancellationToken);
+                await PostAsync($"{ServersRelativeUrl}/{serverUuid}/validate", cancellationToken);
 
         public async ValueTask<IEnumerable<object>> GetServerResourcesAsync(
             string serverUuid, CancellationToken cancellationToken = default) =>
@@ -41,6 +41,22 @@ namespace Coolify.Net.Brokers.CoolifyApis
 
         public async ValueTask<IEnumerable<string>> GetServerDomainsAsync(
             string serverUuid, CancellationToken cancellationToken = default) =>
-                await GetAsync<IEnumerable<string>>($"{ServersRelativeUrl}/{serverUuid}/domains", cancellationToken);
+                (await GetAsync<IEnumerable<ExternalServerDomain>>(
+                    $"{ServersRelativeUrl}/{serverUuid}/domains", cancellationToken))
+                        .SelectMany(serverDomain => serverDomain.Domains);
+
+        public async ValueTask<ExternalServerRegistryCollection> GetServerRegistriesAsync(
+            string serverUuid, CancellationToken cancellationToken = default) =>
+                await GetAsync<ExternalServerRegistryCollection>(
+                    $"{ServersRelativeUrl}/{serverUuid}/registries", cancellationToken);
+
+        public async ValueTask PostServerRegistryAsync(
+            string serverUuid, ExternalServerRegistry registry, CancellationToken cancellationToken = default) =>
+                await PostAsync($"{ServersRelativeUrl}/{serverUuid}/registries", registry, cancellationToken);
+
+        public async ValueTask DeleteServerRegistryAsync(
+            string serverUuid, string registryHost, CancellationToken cancellationToken = default) =>
+                await DeleteAsync(
+                    $"{ServersRelativeUrl}/{serverUuid}/registries/{registryHost}", cancellationToken);
     }
 }

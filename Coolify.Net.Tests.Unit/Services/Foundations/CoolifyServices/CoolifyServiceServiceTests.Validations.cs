@@ -208,5 +208,74 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyCoolifyServiceWhenCoolifyServiceIsNullAndLogItAsync()
+        {
+            // given
+            CoolifyService nullCoolifyService = null;
+
+            var nullCoolifyServiceException = new NullCoolifyServiceException(message: "Service is null.");
+
+            var expectedCoolifyServiceValidationException =
+                new CoolifyServiceValidationException(
+                    message: "Service validation error occurred, fix the errors and try again.",
+                    innerException: nullCoolifyServiceException);
+
+            // when
+            ValueTask<CoolifyService> task =
+                this.coolifyServiceService.ModifyCoolifyServiceAsync(nullCoolifyService);
+
+            CoolifyServiceValidationException actualException =
+                await Assert.ThrowsAsync<CoolifyServiceValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedCoolifyServiceValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyCoolifyServiceWhenCoolifyServiceIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            var invalidCoolifyService = new CoolifyService();
+            invalidCoolifyService.Uuid = invalidText;
+
+            var invalidCoolifyServiceException =
+                new InvalidCoolifyServiceException(
+                    message: "Invalid service. Please fix the errors and try again.");
+
+            invalidCoolifyServiceException.UpsertDataList(key: nameof(CoolifyService.Uuid), value: "Text is required");
+
+            var expectedCoolifyServiceValidationException =
+                new CoolifyServiceValidationException(
+                    message: "Service validation error occurred, fix the errors and try again.",
+                    innerException: invalidCoolifyServiceException);
+
+            // when
+            ValueTask<CoolifyService> task =
+                this.coolifyServiceService.ModifyCoolifyServiceAsync(invalidCoolifyService);
+
+            CoolifyServiceValidationException actualException =
+                await Assert.ThrowsAsync<CoolifyServiceValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedCoolifyServiceValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

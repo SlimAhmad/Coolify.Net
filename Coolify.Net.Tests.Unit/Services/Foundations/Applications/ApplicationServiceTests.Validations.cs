@@ -208,5 +208,264 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyWhenApplicationIsNullAndLogItAsync()
+        {
+            // given
+            Application nullApplication = null;
+
+            var nullApplicationException = new NullApplicationException(message: "Application is null.");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: nullApplicationException);
+
+            // when
+            ValueTask<Application> task =
+                this.applicationService.ModifyApplicationAsync(nullApplication);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyWhenApplicationUuidIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            var invalidApplication = new Application();
+            invalidApplication.Uuid = invalidText;
+
+            var invalidApplicationException =
+                new InvalidApplicationException(
+                    message: "Invalid application. Please fix the errors and try again.");
+
+            invalidApplicationException.UpsertDataList(key: nameof(Application.Uuid), value: "Text is required");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: invalidApplicationException);
+
+            // when
+            ValueTask<Application> task =
+                this.applicationService.ModifyApplicationAsync(invalidApplication);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnAddStorageWhenStorageIsNullAndLogItAsync()
+        {
+            // given
+            string someApplicationUuid = GetRandomString();
+            ApplicationStorage nullStorage = null;
+
+            var nullApplicationException = new NullApplicationException(message: "Application storage is null.");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: nullApplicationException);
+
+            // when
+            ValueTask<ApplicationStorage> task =
+                this.applicationService.AddApplicationStorageAsync(someApplicationUuid, nullStorage);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnAddStorageWhenStorageIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            string someApplicationUuid = GetRandomString();
+
+            var invalidStorage = new ApplicationStorage
+            {
+                StorageType = invalidText,
+                MountPath = invalidText
+            };
+
+            var invalidApplicationException =
+                new InvalidApplicationException(
+                    message: "Invalid application. Please fix the errors and try again.");
+
+            invalidApplicationException.UpsertDataList(key: nameof(ApplicationStorage.StorageType), value: "Text is required");
+            invalidApplicationException.UpsertDataList(key: nameof(ApplicationStorage.MountPath), value: "Text is required");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: invalidApplicationException);
+
+            // when
+            ValueTask<ApplicationStorage> task =
+                this.applicationService.AddApplicationStorageAsync(someApplicationUuid, invalidStorage);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyStorageWhenStorageIsNullAndLogItAsync()
+        {
+            // given
+            string someApplicationUuid = GetRandomString();
+            ApplicationStorage nullStorage = null;
+
+            var nullApplicationException = new NullApplicationException(message: "Application storage is null.");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: nullApplicationException);
+
+            // when
+            ValueTask<ApplicationStorage> task =
+                this.applicationService.ModifyApplicationStorageAsync(someApplicationUuid, nullStorage);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyStorageWhenStorageIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            string someApplicationUuid = GetRandomString();
+
+            var invalidStorage = new ApplicationStorage
+            {
+                Uuid = invalidText,
+                StorageType = invalidText
+            };
+
+            var invalidApplicationException =
+                new InvalidApplicationException(
+                    message: "Invalid application. Please fix the errors and try again.");
+
+            invalidApplicationException.UpsertDataList(key: nameof(ApplicationStorage.Uuid), value: "Text is required");
+            invalidApplicationException.UpsertDataList(key: nameof(ApplicationStorage.StorageType), value: "Text is required");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: invalidApplicationException);
+
+            // when
+            ValueTask<ApplicationStorage> task =
+                this.applicationService.ModifyApplicationStorageAsync(someApplicationUuid, invalidStorage);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnRemoveStorageWhenStorageUuidIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            string someApplicationUuid = GetRandomString();
+
+            var invalidApplicationException =
+                new InvalidApplicationException(
+                    message: "Invalid application. Please fix the errors and try again.");
+
+            invalidApplicationException.UpsertDataList(key: "storageUuid", value: "Text is required");
+
+            var expectedApplicationValidationException =
+                new ApplicationValidationException(
+                    message: "Application validation error occurred, fix the errors and try again.",
+                    innerException: invalidApplicationException);
+
+            // when
+            ValueTask task =
+                this.applicationService.RemoveApplicationStorageAsync(someApplicationUuid, storageUuid: invalidText);
+
+            ApplicationValidationException actualException =
+                await Assert.ThrowsAsync<ApplicationValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedApplicationValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

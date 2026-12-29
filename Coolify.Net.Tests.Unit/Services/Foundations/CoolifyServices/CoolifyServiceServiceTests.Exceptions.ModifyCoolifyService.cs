@@ -14,12 +14,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.CoolifyServices
 {
     public partial class CoolifyServiceServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnModifyIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnModifyIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             CoolifyService someCoolifyService = CreateRandomCoolifyService();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             CoolifyServiceDependencyValidationException expectedCoolifyServiceDependencyValidationException =
                 CreateInvalidCoolifyServiceDependencyValidationException(httpRequestException);

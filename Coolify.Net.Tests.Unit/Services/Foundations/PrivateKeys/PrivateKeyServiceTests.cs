@@ -5,6 +5,8 @@
 
 using System.Linq.Expressions;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.PrivateKeys;
@@ -67,14 +69,12 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.PrivateKeys
                 Uuid = privateKey.Uuid,
                 Name = privateKey.Name,
                 Description = privateKey.Description,
-                PrivateKeyValue = privateKey.PrivateKeyValue,
-                TeamId = privateKey.TeamId
+                PrivateKeyValue = privateKey.PrivateKeyValue
             };
 
         private static bool IsSameExternalPrivateKey(ExternalPrivateKey actual, ExternalPrivateKey expected) =>
             actual.Uuid == expected.Uuid
-            && actual.Name == expected.Name
-            && actual.PrivateKeyValue == expected.PrivateKeyValue;
+            && JsonSerializer.Serialize(actual) == JsonSerializer.Serialize(expected);
 
         private static HttpRequestException CreateHttpRequestException(HttpStatusCode statusCode) =>
             new HttpRequestException(

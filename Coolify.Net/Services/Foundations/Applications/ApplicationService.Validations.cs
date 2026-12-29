@@ -55,6 +55,48 @@ namespace Coolify.Net.Services.Foundations.Applications
                 message: "Invalid application. Please fix the errors and try again.",
                 (Rule: IsInvalid(environmentVariableUuid), Parameter: nameof(environmentVariableUuid)));
 
+        private void ValidateApplicationOnModify(Application application)
+        {
+            ValidateApplicationIsNotNull(application);
+
+            Validate(
+                message: "Invalid application. Please fix the errors and try again.",
+                (Rule: IsInvalid(application.Uuid), Parameter: nameof(Application.Uuid)));
+        }
+
+        private void ValidateApplicationStorage(ApplicationStorage storage)
+        {
+            ValidateApplicationStorageIsNotNull(storage);
+
+            Validate(
+                message: "Invalid application. Please fix the errors and try again.",
+                (Rule: IsInvalid(storage.StorageType), Parameter: nameof(ApplicationStorage.StorageType)),
+                (Rule: IsInvalid(storage.MountPath), Parameter: nameof(ApplicationStorage.MountPath)));
+        }
+
+        private void ValidateApplicationStorageOnModify(ApplicationStorage storage)
+        {
+            ValidateApplicationStorageIsNotNull(storage);
+
+            Validate(
+                message: "Invalid application. Please fix the errors and try again.",
+                (Rule: IsInvalid(storage.Uuid), Parameter: nameof(ApplicationStorage.Uuid)),
+                (Rule: IsInvalid(storage.StorageType), Parameter: nameof(ApplicationStorage.StorageType)));
+        }
+
+        private void ValidateStorageUuid(string storageUuid) =>
+            Validate(
+                message: "Invalid application. Please fix the errors and try again.",
+                (Rule: IsInvalid(storageUuid), Parameter: nameof(storageUuid)));
+
+        private static void ValidateApplicationStorageIsNotNull(ApplicationStorage storage)
+        {
+            if (storage is null)
+            {
+                throw new NullApplicationException(message: "Application storage is null.");
+            }
+        }
+
         private static void ValidateApplicationIsNotNull(Application application)
         {
             if (application is null)

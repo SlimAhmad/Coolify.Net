@@ -13,33 +13,36 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
 {
     public partial class ServerServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveValidationIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveAllRegistriesIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             string someServerUuid = GetRandomString();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             ServerDependencyValidationException expectedServerDependencyValidationException =
                 CreateInvalidServerDependencyValidationException(httpRequestException);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(httpRequestException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerDependencyValidationException actualServerDependencyValidationException =
-                await Assert.ThrowsAsync<ServerDependencyValidationException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerDependencyValidationException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerDependencyValidationException.Should()
                 .BeEquivalentTo(expectedServerDependencyValidationException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(expectedServerDependencyValidationException))),
@@ -50,7 +53,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         }
 
         [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveValidationIfConflictErrorOccursAndLogItAsync()
+        public async Task ShouldThrowDependencyValidationExceptionOnRetrieveAllRegistriesIfConflictErrorOccursAndLogItAsync()
         {
             // given
             string someServerUuid = GetRandomString();
@@ -60,22 +63,22 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 CreateAlreadyExistsServerDependencyValidationException(httpRequestException);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(httpRequestException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerDependencyValidationException actualServerDependencyValidationException =
-                await Assert.ThrowsAsync<ServerDependencyValidationException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerDependencyValidationException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerDependencyValidationException.Should()
                 .BeEquivalentTo(expectedServerDependencyValidationException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(expectedServerDependencyValidationException))),
@@ -89,7 +92,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         [InlineData(HttpStatusCode.Unauthorized)]
         [InlineData(HttpStatusCode.Forbidden)]
         [InlineData(HttpStatusCode.NotFound)]
-        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveValidationIfCriticalErrorOccursAndLogItAsync(
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveAllRegistriesIfCriticalErrorOccursAndLogItAsync(
             HttpStatusCode statusCode)
         {
             // given
@@ -100,22 +103,22 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 CreateFailedServerDependencyException(httpRequestException);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(httpRequestException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerDependencyException actualServerDependencyException =
-                await Assert.ThrowsAsync<ServerDependencyException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerDependencyException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerDependencyException.Should()
                 .BeEquivalentTo(expectedServerDependencyException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogCriticalAsync(It.Is(SameExceptionAs(expectedServerDependencyException))),
@@ -129,7 +132,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         [InlineData(HttpStatusCode.TooManyRequests)]
         [InlineData(HttpStatusCode.ServiceUnavailable)]
         [InlineData(HttpStatusCode.InternalServerError)]
-        public async Task ShouldThrowDependencyExceptionOnRetrieveValidationIfNonCriticalErrorOccursAndLogItAsync(
+        public async Task ShouldThrowDependencyExceptionOnRetrieveAllRegistriesIfNonCriticalErrorOccursAndLogItAsync(
             HttpStatusCode statusCode)
         {
             // given
@@ -140,22 +143,22 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 CreateFailedServerDependencyException(httpRequestException);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(httpRequestException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerDependencyException actualServerDependencyException =
-                await Assert.ThrowsAsync<ServerDependencyException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerDependencyException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerDependencyException.Should()
                 .BeEquivalentTo(expectedServerDependencyException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(expectedServerDependencyException))),
@@ -166,7 +169,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         }
 
         [Fact]
-        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveValidationIfHttpRequestExceptionHasNoStatusCodeAndLogItAsync()
+        public async Task ShouldThrowCriticalDependencyExceptionOnRetrieveAllRegistriesIfHttpRequestExceptionHasNoStatusCodeAndLogItAsync()
         {
             // given
             string someServerUuid = GetRandomString();
@@ -176,22 +179,22 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 CreateFailedServerDependencyException(httpRequestException);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(httpRequestException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerDependencyException actualServerDependencyException =
-                await Assert.ThrowsAsync<ServerDependencyException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerDependencyException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerDependencyException.Should()
                 .BeEquivalentTo(expectedServerDependencyException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogCriticalAsync(It.Is(SameExceptionAs(expectedServerDependencyException))),
@@ -202,7 +205,7 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
         }
 
         [Fact]
-        public async Task ShouldThrowServiceExceptionOnRetrieveValidationIfServiceErrorOccursAndLogItAsync()
+        public async Task ShouldThrowServiceExceptionOnRetrieveAllRegistriesIfServiceErrorOccursAndLogItAsync()
         {
             // given
             string someServerUuid = GetRandomString();
@@ -212,22 +215,22 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Servers
                 CreateFailedServerServiceException(exception);
 
             this.coolifyApiBrokerMock
-                .Setup(broker => broker.GetValidateServerAsync(someServerUuid))
+                .Setup(broker => broker.GetServerRegistriesAsync(someServerUuid))
                 .ThrowsAsync(exception);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverService.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask<IEnumerable<ServerRegistry>> retrieveAllServerRegistriesTask =
+                this.serverService.RetrieveAllServerRegistriesAsync(someServerUuid);
 
             ServerServiceException actualServerServiceException =
-                await Assert.ThrowsAsync<ServerServiceException>(retrieveServerValidationTask.AsTask);
+                await Assert.ThrowsAsync<ServerServiceException>(retrieveAllServerRegistriesTask.AsTask);
 
             // then
             actualServerServiceException.Should()
                 .BeEquivalentTo(expectedServerServiceException);
 
             this.coolifyApiBrokerMock.Verify(
-                broker => broker.GetValidateServerAsync(someServerUuid), Times.Once);
+                broker => broker.GetServerRegistriesAsync(someServerUuid), Times.Once);
 
             this.loggingBrokerMock.Verify(broker =>
                 broker.LogErrorAsync(It.Is(SameExceptionAs(expectedServerServiceException))),

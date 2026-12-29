@@ -23,7 +23,18 @@ namespace Coolify.Net.Tests.Acceptance.Deployments
                 .Given(Request.Create().WithPath("/api/v1/deploy").UsingPost())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new { uuid = deploymentUuid, status = "queued" }));
+                    .WithBodyAsJson(new
+                    {
+                        deployments = new[]
+                        {
+                            new
+                            {
+                                message = "Deployment queued.",
+                                resource_uuid = resourceUuid,
+                                deployment_uuid = deploymentUuid
+                            }
+                        }
+                    }));
 
             // when
             Deployment actualDeployment =
@@ -31,6 +42,7 @@ namespace Coolify.Net.Tests.Acceptance.Deployments
 
             // then
             actualDeployment.Uuid.Should().Be(deploymentUuid);
+            actualDeployment.ResourceUuid.Should().Be(resourceUuid);
 
             this.clientBroker.Server
                 .FindLogEntries(Request.Create().WithPath("/api/v1/deploy").UsingPost())

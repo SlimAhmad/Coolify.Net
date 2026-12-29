@@ -55,6 +55,15 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                 message: "Invalid service. Please fix the errors and try again.",
                 (Rule: IsInvalid(environmentVariableUuid), Parameter: nameof(environmentVariableUuid)));
 
+        private void ValidateCoolifyServiceOnModify(CoolifyService service)
+        {
+            ValidateCoolifyServiceIsNotNull(service);
+
+            Validate(
+                message: "Invalid service. Please fix the errors and try again.",
+                (Rule: IsInvalid(service.Uuid), Parameter: nameof(CoolifyService.Uuid)));
+        }
+
         private static void ValidateCoolifyServiceIsNotNull(CoolifyService service)
         {
             if (service is null)

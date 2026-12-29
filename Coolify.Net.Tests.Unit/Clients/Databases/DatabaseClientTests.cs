@@ -34,10 +34,10 @@ namespace Coolify.Net.Tests.Unit.Clients.Databases
             new PostgreSqlDatabase { Uuid = GetRandomString(), Name = GetRandomString() };
 
         private static DatabaseBackup CreateRandomDatabaseBackup() =>
-            new DatabaseBackup { Uuid = GetRandomString(), DatabaseUuid = GetRandomString() };
+            new DatabaseBackup { Uuid = GetRandomString(), FrequencyExpression = GetRandomString() };
 
         private static BackupExecution CreateRandomBackupExecution() =>
-            new BackupExecution { Uuid = GetRandomString(), BackupUuid = GetRandomString() };
+            new BackupExecution { Uuid = GetRandomString(), Filename = GetRandomString() };
 
         private static Xeption CreateInnerXeption()
         {

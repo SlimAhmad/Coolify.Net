@@ -11,18 +11,14 @@ namespace Coolify.Net.Brokers.CoolifyApis
     {
         public async ValueTask<ExternalSystemInfo> GetVersionAsync(
             CancellationToken cancellationToken = default) =>
-                await GetAsync<ExternalSystemInfo>("version", cancellationToken);
+                new ExternalSystemInfo { Version = await GetTextAsync("version", cancellationToken) };
 
         public async ValueTask<bool> GetHealthCheckAsync(
             CancellationToken cancellationToken = default) =>
-                await GetBooleanAsync("healthcheck", cancellationToken);
+                await GetBooleanAsync("health", cancellationToken);
 
-        public async ValueTask<bool> GetEnableApiAsync(
+        public async ValueTask<bool> PostDisableApiAsync(
             CancellationToken cancellationToken = default) =>
-                await GetBooleanAsync("enable", cancellationToken);
-
-        public async ValueTask<bool> GetDisableApiAsync(
-            CancellationToken cancellationToken = default) =>
-                await GetBooleanAsync("disable", cancellationToken);
+                await PostBooleanAsync("disable", cancellationToken);
     }
 }

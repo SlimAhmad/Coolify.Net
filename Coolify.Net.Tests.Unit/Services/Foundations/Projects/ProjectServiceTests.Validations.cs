@@ -305,5 +305,44 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Projects
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyWhenProjectUuidIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            var invalidProject = new Project();
+            invalidProject.Uuid = invalidText;
+
+            var invalidProjectException =
+                new InvalidProjectException(
+                    message: "Invalid project. Please fix the errors and try again.");
+
+            invalidProjectException.UpsertDataList(key: nameof(Project.Uuid), value: "Text is required");
+
+            var expectedProjectValidationException =
+                new ProjectValidationException(
+                    message: "Project validation error occurred, fix the errors and try again.",
+                    innerException: invalidProjectException);
+
+            // when
+            ValueTask<Project> task =
+                this.projectService.ModifyProjectAsync(invalidProject);
+
+            ProjectValidationException actualException =
+                await Assert.ThrowsAsync<ProjectValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedProjectValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

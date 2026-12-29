@@ -94,12 +94,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         public async Task ShouldAddPrivateGithubAppApplicationAsync()
         {
             Application inputApplication = CreateRandomApplication();
+            ExternalApplication inputExternal = ConvertToExternalApplication(inputApplication);
             ExternalApplication returnedExternalApplication = CreateRandomExternalApplication();
             Application expectedApplication = ConvertToApplication(returnedExternalApplication);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostPrivateGithubAppApplicationAsync(
-                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalApplication);
 
             Application actualApplication =
@@ -108,7 +110,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             actualApplication.Should().BeEquivalentTo(expectedApplication);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PostPrivateGithubAppApplicationAsync(It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()),
+                broker.PostPrivateGithubAppApplicationAsync(
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -119,12 +123,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         public async Task ShouldAddPrivateDeployKeyApplicationAsync()
         {
             Application inputApplication = CreateRandomApplication();
+            ExternalApplication inputExternal = ConvertToExternalApplication(inputApplication);
             ExternalApplication returnedExternalApplication = CreateRandomExternalApplication();
             Application expectedApplication = ConvertToApplication(returnedExternalApplication);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostPrivateDeployKeyApplicationAsync(
-                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalApplication);
 
             Application actualApplication =
@@ -133,7 +139,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             actualApplication.Should().BeEquivalentTo(expectedApplication);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PostPrivateDeployKeyApplicationAsync(It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()),
+                broker.PostPrivateDeployKeyApplicationAsync(
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -144,12 +152,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         public async Task ShouldAddDockerfileApplicationAsync()
         {
             Application inputApplication = CreateRandomApplication();
+            ExternalApplication inputExternal = ConvertToExternalApplication(inputApplication);
             ExternalApplication returnedExternalApplication = CreateRandomExternalApplication();
             Application expectedApplication = ConvertToApplication(returnedExternalApplication);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostDockerfileApplicationAsync(
-                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalApplication);
 
             Application actualApplication =
@@ -158,7 +168,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             actualApplication.Should().BeEquivalentTo(expectedApplication);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PostDockerfileApplicationAsync(It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()),
+                broker.PostDockerfileApplicationAsync(
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -169,12 +181,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         public async Task ShouldAddDockerImageApplicationAsync()
         {
             Application inputApplication = CreateRandomApplication();
+            ExternalApplication inputExternal = ConvertToExternalApplication(inputApplication);
             ExternalApplication returnedExternalApplication = CreateRandomExternalApplication();
             Application expectedApplication = ConvertToApplication(returnedExternalApplication);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostDockerImageApplicationAsync(
-                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalApplication);
 
             Application actualApplication =
@@ -183,7 +197,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             actualApplication.Should().BeEquivalentTo(expectedApplication);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PostDockerImageApplicationAsync(It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()),
+                broker.PostDockerImageApplicationAsync(
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -194,12 +210,14 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         public async Task ShouldModifyApplicationAsync()
         {
             Application inputApplication = CreateRandomApplication();
+            ExternalApplication inputExternal = ConvertToExternalApplicationOnModify(inputApplication);
             ExternalApplication returnedExternalApplication = CreateRandomExternalApplication();
             Application expectedApplication = ConvertToApplication(returnedExternalApplication);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PatchApplicationAsync(
-                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalApplication);
 
             Application actualApplication =
@@ -208,7 +226,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
             actualApplication.Should().BeEquivalentTo(expectedApplication);
 
             this.coolifyApiBrokerMock.Verify(broker =>
-                broker.PatchApplicationAsync(It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()),
+                broker.PatchApplicationAsync(
+                    It.Is<ExternalApplication>(external => IsSameExternalApplication(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -265,12 +285,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         {
             string inputApplicationUuid = GetRandomString();
             EnvironmentVariable inputEnvironmentVariable = CreateRandomEnvironmentVariable();
+            ExternalEnvironmentVariable inputExternal = ConvertToExternalEnvironmentVariable(inputEnvironmentVariable);
             ExternalEnvironmentVariable returnedExternalEnvironmentVariable = CreateRandomExternalEnvironmentVariable();
             EnvironmentVariable expectedEnvironmentVariable = ConvertToEnvironmentVariable(returnedExternalEnvironmentVariable);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PostApplicationEnvVarAsync(
-                    inputApplicationUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()))
+                    inputApplicationUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalEnvironmentVariable);
 
             EnvironmentVariable actualEnvironmentVariable =
@@ -280,7 +303,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PostApplicationEnvVarAsync(
-                    inputApplicationUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()),
+                    inputApplicationUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -292,12 +317,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
         {
             string inputApplicationUuid = GetRandomString();
             EnvironmentVariable inputEnvironmentVariable = CreateRandomEnvironmentVariable();
+            ExternalEnvironmentVariable inputExternal = ConvertToExternalEnvironmentVariable(inputEnvironmentVariable);
             ExternalEnvironmentVariable returnedExternalEnvironmentVariable = CreateRandomExternalEnvironmentVariable();
             EnvironmentVariable expectedEnvironmentVariable = ConvertToEnvironmentVariable(returnedExternalEnvironmentVariable);
 
             this.coolifyApiBrokerMock
                 .Setup(broker => broker.PatchApplicationEnvVarAsync(
-                    inputApplicationUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()))
+                    inputApplicationUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(returnedExternalEnvironmentVariable);
 
             EnvironmentVariable actualEnvironmentVariable =
@@ -307,7 +335,9 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PatchApplicationEnvVarAsync(
-                    inputApplicationUuid, It.IsAny<ExternalEnvironmentVariable>(), It.IsAny<CancellationToken>()),
+                    inputApplicationUuid,
+                    It.Is<ExternalEnvironmentVariable>(external => IsSameExternalEnvironmentVariable(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
                 Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
@@ -424,6 +454,159 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Applications
 
             this.coolifyApiBrokerMock.Verify(broker =>
                 broker.PostApplicationRestartAsync(inputApplicationUuid, It.IsAny<CancellationToken>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRetrieveAllApplicationStoragesAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            ExternalApplicationStorage persistentStorage = CreateRandomExternalApplicationStorage();
+            ExternalApplicationStorage fileStorage = CreateRandomExternalApplicationStorage();
+            persistentStorage.StorageType = null;
+            fileStorage.StorageType = null;
+
+            var returnedExternalStorages = new ExternalApplicationStorageCollection
+            {
+                PersistentStorages = [persistentStorage],
+                FileStorages = [fileStorage]
+            };
+
+            var expectedStorages = new List<ApplicationStorage>
+            {
+                ConvertToApplicationStorage(persistentStorage, storageType: "persistent"),
+                ConvertToApplicationStorage(fileStorage, storageType: "file")
+            };
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.GetApplicationStoragesAsync(
+                    inputApplicationUuid, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalStorages);
+
+            IEnumerable<ApplicationStorage> actualStorages =
+                await this.applicationService.RetrieveAllApplicationStoragesAsync(inputApplicationUuid);
+
+            actualStorages.Should().BeEquivalentTo(expectedStorages);
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.GetApplicationStoragesAsync(inputApplicationUuid, It.IsAny<CancellationToken>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldAddApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            ApplicationStorage inputApplicationStorage = CreateRandomApplicationStorage();
+            ExternalApplicationStorage inputExternal = ConvertToExternalApplicationStorage(inputApplicationStorage);
+            ExternalApplicationStorage returnedExternalApplicationStorage = CreateRandomExternalApplicationStorage();
+            ApplicationStorage expectedApplicationStorage =
+                ConvertToApplicationStorage(returnedExternalApplicationStorage, storageType: null);
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PostApplicationStorageAsync(
+                    inputApplicationUuid,
+                    It.Is<ExternalApplicationStorage>(external => IsSameExternalApplicationStorage(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalApplicationStorage);
+
+            ApplicationStorage actualApplicationStorage =
+                await this.applicationService.AddApplicationStorageAsync(inputApplicationUuid, inputApplicationStorage);
+
+            actualApplicationStorage.Should().BeEquivalentTo(expectedApplicationStorage);
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PostApplicationStorageAsync(
+                    inputApplicationUuid,
+                    It.Is<ExternalApplicationStorage>(external => IsSameExternalApplicationStorage(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldModifyApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            ApplicationStorage inputApplicationStorage = CreateRandomApplicationStorage();
+            ExternalApplicationStorage inputExternal = ConvertToExternalApplicationStorageOnModify(inputApplicationStorage);
+            ExternalApplicationStorage returnedExternalApplicationStorage = CreateRandomExternalApplicationStorage();
+            ApplicationStorage expectedApplicationStorage =
+                ConvertToApplicationStorage(returnedExternalApplicationStorage, storageType: null);
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PatchApplicationStorageAsync(
+                    inputApplicationUuid,
+                    It.Is<ExternalApplicationStorage>(external => IsSameExternalApplicationStorage(external, inputExternal)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(returnedExternalApplicationStorage);
+
+            ApplicationStorage actualApplicationStorage =
+                await this.applicationService.ModifyApplicationStorageAsync(inputApplicationUuid, inputApplicationStorage);
+
+            actualApplicationStorage.Should().BeEquivalentTo(expectedApplicationStorage);
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PatchApplicationStorageAsync(
+                    inputApplicationUuid,
+                    It.Is<ExternalApplicationStorage>(external => IsSameExternalApplicationStorage(external, inputExternal)),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldRemoveApplicationStorageAsync()
+        {
+            string inputApplicationUuid = GetRandomString();
+            string inputApplicationStorageUuid = GetRandomString();
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.DeleteApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorageUuid, It.IsAny<CancellationToken>()))
+                .Returns(ValueTask.CompletedTask);
+
+            await this.applicationService.RemoveApplicationStorageAsync(
+                inputApplicationUuid, inputApplicationStorageUuid);
+
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.DeleteApplicationStorageAsync(
+                    inputApplicationUuid, inputApplicationStorageUuid, It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldNotSendDockerImageBuildPackOnModifyApplicationAsync()
+        {
+            // given
+            Application inputApplication = CreateRandomApplication();
+            inputApplication.BuildPack = "dockerimage";
+
+            this.coolifyApiBrokerMock
+                .Setup(broker => broker.PatchApplicationAsync(
+                    It.IsAny<ExternalApplication>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateRandomExternalApplication());
+
+            // when
+            await this.applicationService.ModifyApplicationAsync(inputApplication);
+
+            // then
+            this.coolifyApiBrokerMock.Verify(broker =>
+                broker.PatchApplicationAsync(
+                    It.Is<ExternalApplication>(external => external.BuildPack == null),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
 
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();

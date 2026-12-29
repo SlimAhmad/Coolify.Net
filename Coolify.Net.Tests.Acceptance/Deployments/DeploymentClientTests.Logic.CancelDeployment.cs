@@ -22,7 +22,7 @@ namespace Coolify.Net.Tests.Acceptance.Deployments
                 .Given(Request.Create().WithPath($"/api/v1/deployments/{deploymentUuid}/cancel").UsingPost())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new { uuid = deploymentUuid, status = "cancelled_by_user" }));
+                    .WithBodyAsJson(new { deployment_uuid = deploymentUuid, status = "cancelled_by_user" }));
 
             // when
             Deployment actualDeployment =

@@ -15,11 +15,12 @@ namespace Coolify.Net.Tests.Unit.Clients.Servers
     {
         [Theory]
         [MemberData(nameof(ValidationExceptions))]
-        public async Task ShouldThrowClientValidationExceptionOnRetrieveValidationWhenValidationErrorOccursAsync(
+        public async Task ShouldThrowClientValidationExceptionOnAddRegistryWhenValidationErrorOccursAsync(
             Xeption validationException)
         {
             // given
             string someServerUuid = GetRandomString();
+            ServerRegistry someRegistry = CreateRandomServerRegistry();
 
             var expectedServerClientValidationException =
                 new ServerClientValidationException(
@@ -28,33 +29,34 @@ namespace Coolify.Net.Tests.Unit.Clients.Servers
                     data: (validationException.InnerException as Xeption).Data);
 
             this.serverServiceMock
-                .Setup(service => service.RetrieveServerValidationAsync(someServerUuid))
+                .Setup(service => service.AddServerRegistryAsync(someServerUuid, someRegistry))
                 .ThrowsAsync(validationException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverClient.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask addServerRegistryTask =
+                this.serverClient.AddServerRegistryAsync(someServerUuid, someRegistry);
 
             ServerClientValidationException actualException =
                 await Assert.ThrowsAsync<ServerClientValidationException>(
-                    retrieveServerValidationTask.AsTask);
+                    addServerRegistryTask.AsTask);
 
             // then
             actualException.Should().BeEquivalentTo(expectedServerClientValidationException);
 
             this.serverServiceMock.Verify(
-                service => service.RetrieveServerValidationAsync(someServerUuid), Times.Once);
+                service => service.AddServerRegistryAsync(someServerUuid, someRegistry), Times.Once);
 
             this.serverServiceMock.VerifyNoOtherCalls();
         }
 
         [Theory]
         [MemberData(nameof(DependencyAndServiceExceptions))]
-        public async Task ShouldThrowClientDependencyExceptionOnRetrieveValidationWhenDependencyOrServiceErrorOccursAsync(
+        public async Task ShouldThrowClientDependencyExceptionOnAddRegistryWhenDependencyOrServiceErrorOccursAsync(
             Xeption dependencyOrServiceException)
         {
             // given
             string someServerUuid = GetRandomString();
+            ServerRegistry someRegistry = CreateRandomServerRegistry();
 
             var expectedServerClientDependencyException =
                 new ServerClientDependencyException(
@@ -63,46 +65,47 @@ namespace Coolify.Net.Tests.Unit.Clients.Servers
                     data: (dependencyOrServiceException.InnerException as Xeption).Data);
 
             this.serverServiceMock
-                .Setup(service => service.RetrieveServerValidationAsync(someServerUuid))
+                .Setup(service => service.AddServerRegistryAsync(someServerUuid, someRegistry))
                 .ThrowsAsync(dependencyOrServiceException);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverClient.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask addServerRegistryTask =
+                this.serverClient.AddServerRegistryAsync(someServerUuid, someRegistry);
 
             ServerClientDependencyException actualException =
                 await Assert.ThrowsAsync<ServerClientDependencyException>(
-                    retrieveServerValidationTask.AsTask);
+                    addServerRegistryTask.AsTask);
 
             // then
             actualException.Should().BeEquivalentTo(expectedServerClientDependencyException);
 
             this.serverServiceMock.Verify(
-                service => service.RetrieveServerValidationAsync(someServerUuid), Times.Once);
+                service => service.AddServerRegistryAsync(someServerUuid, someRegistry), Times.Once);
 
             this.serverServiceMock.VerifyNoOtherCalls();
         }
 
         [Fact]
-        public async Task ShouldThrowClientServiceExceptionOnRetrieveValidationWhenExceptionOccursAsync()
+        public async Task ShouldThrowClientServiceExceptionOnAddRegistryWhenExceptionOccursAsync()
         {
             // given
             string someServerUuid = GetRandomString();
+            ServerRegistry someRegistry = CreateRandomServerRegistry();
             var exception = new Exception("Unexpected error.");
 
             this.serverServiceMock
-                .Setup(service => service.RetrieveServerValidationAsync(someServerUuid))
+                .Setup(service => service.AddServerRegistryAsync(someServerUuid, someRegistry))
                 .ThrowsAsync(exception);
 
             // when
-            ValueTask<Server> retrieveServerValidationTask =
-                this.serverClient.RetrieveServerValidationAsync(someServerUuid);
+            ValueTask addServerRegistryTask =
+                this.serverClient.AddServerRegistryAsync(someServerUuid, someRegistry);
 
             // then
-            await Assert.ThrowsAsync<ServerClientServiceException>(retrieveServerValidationTask.AsTask);
+            await Assert.ThrowsAsync<ServerClientServiceException>(addServerRegistryTask.AsTask);
 
             this.serverServiceMock.Verify(
-                service => service.RetrieveServerValidationAsync(someServerUuid), Times.Once);
+                service => service.AddServerRegistryAsync(someServerUuid, someRegistry), Times.Once);
 
             this.serverServiceMock.VerifyNoOtherCalls();
         }

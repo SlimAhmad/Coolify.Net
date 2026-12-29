@@ -18,6 +18,24 @@ namespace Coolify.Net.Services.Foundations.Databases
             }
         }
 
+        private void ValidateDatabaseOnModify(Database database)
+        {
+            ValidateDatabaseIsNotNull(database);
+
+            Validate(
+                message: "Invalid database. Please fix the errors and try again.",
+                (Rule: IsInvalid(database.Uuid), Parameter: nameof(Database.Uuid)));
+        }
+
+        private void ValidateBackupOnModify(DatabaseBackup backup)
+        {
+            ValidateBackupIsNotNull(backup);
+
+            Validate(
+                message: "Invalid database. Please fix the errors and try again.",
+                (Rule: IsInvalid(backup.Uuid), Parameter: nameof(DatabaseBackup.Uuid)));
+        }
+
         private void ValidateDatabaseUuid(string databaseUuid) =>
             Validate(
                 message: "Invalid database. Please fix the errors and try again.",

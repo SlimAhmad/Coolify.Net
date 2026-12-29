@@ -22,9 +22,10 @@ namespace Coolify.Net.Tests.Acceptance.Deployments
                 .Given(Request.Create().WithPath($"/api/v1/deployments/applications/{applicationUuid}").UsingGet())
                 .RespondWith(Response.Create()
                     .WithStatusCode(200)
-                    .WithBodyAsJson(new[]
+                    .WithBodyAsJson(new
                     {
-                        new { uuid = GetRandomString(), status = "finished" }
+                        count = 1,
+                        deployments = new[] { new { deployment_uuid = GetRandomString(), status = "finished" } }
                     }));
 
             // when

@@ -28,7 +28,9 @@ namespace Coolify.Net.Services.Foundations.Deployments
                 throw await CreateAndLogValidationExceptionAsync(invalidDeploymentException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidDeploymentException =
                     new InvalidDeploymentException(

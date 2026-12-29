@@ -3,6 +3,7 @@
 // FREE TO USE TO CONNECT THE WORLD
 // ---------------------------------------------------------------
 
+using System.Text;
 using Coolify.Net.Brokers.CoolifyApis;
 using Coolify.Net.Brokers.Loggings;
 using Coolify.Net.Models.Externals.CoolifyServices;
@@ -70,9 +71,9 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                 TryCatch(async () =>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ValidateCoolifyService(service);
+                    ValidateCoolifyServiceOnModify(service);
 
-                    ExternalCoolifyService externalCoolifyService = ConvertToExternalCoolifyService(service);
+                    ExternalCoolifyService externalCoolifyService = ConvertToExternalCoolifyServiceOnModify(service);
 
                     ExternalCoolifyService returnedExternalCoolifyService =
                         await this.coolifyApiBroker.PatchServiceAsync(externalCoolifyService, cancellationToken);
@@ -215,7 +216,8 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                 ProjectUuid = externalCoolifyService.ProjectUuid,
                 EnvironmentUuid = externalCoolifyService.EnvironmentUuid,
                 EnvironmentName = externalCoolifyService.EnvironmentName,
-                InstantDeploy = externalCoolifyService.InstantDeploy,
+                DestinationUuid = externalCoolifyService.DestinationUuid,
+                ConnectToDockerNetwork = externalCoolifyService.ConnectToDockerNetwork,
                 Status = externalCoolifyService.Status,
                 CreatedAt = externalCoolifyService.CreatedAt,
                 UpdatedAt = externalCoolifyService.UpdatedAt
@@ -227,13 +229,26 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                 Uuid = service.Uuid,
                 Name = service.Name,
                 Description = service.Description,
-                DockerComposeRaw = service.DockerComposeRaw,
+                DockerComposeRaw = ConvertToBase64(service.DockerComposeRaw),
                 ServiceType = service.ServiceType,
                 ServerUuid = service.ServerUuid,
                 ProjectUuid = service.ProjectUuid,
                 EnvironmentUuid = service.EnvironmentUuid,
                 EnvironmentName = service.EnvironmentName,
-                InstantDeploy = service.InstantDeploy
+                DestinationUuid = service.DestinationUuid,
+                InstantDeploy = service.InstantDeploy,
+                ConnectToDockerNetwork = service.ConnectToDockerNetwork
+            };
+
+        private static ExternalCoolifyService ConvertToExternalCoolifyServiceOnModify(CoolifyService service) =>
+            new ExternalCoolifyService
+            {
+                Uuid = service.Uuid,
+                Name = service.Name,
+                Description = service.Description,
+                DockerComposeRaw = ConvertToBase64(service.DockerComposeRaw),
+                InstantDeploy = service.InstantDeploy,
+                ConnectToDockerNetwork = service.ConnectToDockerNetwork
             };
 
         private static EnvironmentVariable ConvertToEnvironmentVariable(
@@ -243,8 +258,7 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                     Uuid = externalEnvironmentVariable.Uuid,
                     Key = externalEnvironmentVariable.Key,
                     Value = externalEnvironmentVariable.Value,
-                    IsPreview = externalEnvironmentVariable.IsPreview,
-                    IsBuildTime = externalEnvironmentVariable.IsBuildTime,
+                    Comment = externalEnvironmentVariable.Comment,
                     IsLiteral = externalEnvironmentVariable.IsLiteral,
                     IsMultiline = externalEnvironmentVariable.IsMultiline,
                     IsShownOnce = externalEnvironmentVariable.IsShownOnce,
@@ -252,18 +266,19 @@ namespace Coolify.Net.Services.Foundations.CoolifyServices
                     UpdatedAt = externalEnvironmentVariable.UpdatedAt
                 };
 
-        private static ExternalEnvironmentVariable ConvertToExternalEnvironmentVariable(
-            EnvironmentVariable environmentVariable) =>
+        private static ExternalEnvironmentVariable ConvertToExternalEnvironmentVariable(EnvironmentVariable environmentVariable) =>
                 new ExternalEnvironmentVariable
                 {
                     Uuid = environmentVariable.Uuid,
                     Key = environmentVariable.Key,
                     Value = environmentVariable.Value,
-                    IsPreview = environmentVariable.IsPreview,
-                    IsBuildTime = environmentVariable.IsBuildTime,
+                    Comment = environmentVariable.Comment,
                     IsLiteral = environmentVariable.IsLiteral,
                     IsMultiline = environmentVariable.IsMultiline,
                     IsShownOnce = environmentVariable.IsShownOnce
                 };
+
+        private static string ConvertToBase64(string text) =>
+            text is null ? null : Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
     }
 }

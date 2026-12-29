@@ -29,7 +29,9 @@ namespace Coolify.Net.Services.Foundations.Servers
                 throw await CreateAndLogValidationExceptionAsync(invalidServerException);
             }
             catch (HttpRequestException httpRequestException)
-                when (httpRequestException.StatusCode == HttpStatusCode.BadRequest)
+                when (httpRequestException.StatusCode is
+                    HttpStatusCode.BadRequest or
+                    HttpStatusCode.UnprocessableEntity)
             {
                 var invalidServerException =
                     new InvalidServerException(

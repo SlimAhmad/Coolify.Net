@@ -16,7 +16,7 @@ namespace Coolify.Net.Tests.Acceptance.Systems
         {
             // given
             this.clientBroker.Server
-                .Given(Request.Create().WithPath("/api/v1/disable").UsingGet())
+                .Given(Request.Create().WithPath("/api/v1/disable").UsingPost())
                 .RespondWith(Response.Create().WithStatusCode(200));
 
             // when
@@ -27,7 +27,7 @@ namespace Coolify.Net.Tests.Acceptance.Systems
             isDisabled.Should().BeTrue();
 
             this.clientBroker.Server
-                .FindLogEntries(Request.Create().WithPath("/api/v1/disable").UsingGet())
+                .FindLogEntries(Request.Create().WithPath("/api/v1/disable").UsingPost())
                 .Should().ContainSingle();
         }
     }

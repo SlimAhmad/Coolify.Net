@@ -35,5 +35,8 @@ namespace Coolify.Net.Tests.Unit.Services.Processings.Applications
 
         private static EnvironmentVariable CreateRandomEnvironmentVariable() =>
             new EnvironmentVariable { Uuid = GetRandomString(), Key = GetRandomString() };
+
+        private static ApplicationStorage CreateRandomApplicationStorage() =>
+            new ApplicationStorage { Uuid = GetRandomString(), MountPath = GetRandomString() };
     }
 }

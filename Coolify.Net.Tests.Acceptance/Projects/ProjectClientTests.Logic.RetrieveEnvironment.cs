@@ -28,7 +28,10 @@ namespace Coolify.Net.Tests.Acceptance.Projects
                     {
                         uuid = environmentNameOrUuid,
                         name = "production",
-                        project_uuid = projectUuid
+                        applications = new[] { new { uuid = "app", name = "web", status = "running:healthy" } },
+                        postgresqls = new[] { new { uuid = "pg", name = "postgres", status = "exited" } },
+                        redis = new[] { new { uuid = "rd", name = "cache", status = "running" } },
+                        services = new[] { new { uuid = "svc", name = "plausible", status = "running" } }
                     }));
 
             // when
@@ -37,8 +40,10 @@ namespace Coolify.Net.Tests.Acceptance.Projects
                     projectUuid, environmentNameOrUuid);
 
             // then
-            actualEnvironment.ProjectUuid.Should().Be(projectUuid);
             actualEnvironment.Name.Should().Be("production");
+            actualEnvironment.Applications.Should().ContainSingle(application => application.Uuid == "app");
+            actualEnvironment.Databases.Select(database => database.Uuid).Should().Equal("pg", "rd");
+            actualEnvironment.Services.Should().ContainSingle(service => service.Uuid == "svc");
 
             this.clientBroker.Server
                 .FindLogEntries(Request.Create()

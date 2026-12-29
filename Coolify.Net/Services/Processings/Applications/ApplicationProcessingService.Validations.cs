@@ -50,5 +50,21 @@ namespace Coolify.Net.Services.Processings.Applications
                 throw new InvalidApplicationProcessingException(message: "Environment variable uuid is invalid.");
             }
         }
+
+        private static void ValidateApplicationStorageIsNotNull(ApplicationStorage storage)
+        {
+            if (storage is null)
+            {
+                throw new NullApplicationProcessingException(message: "Application storage is null.");
+            }
+        }
+
+        private static void ValidateStorageUuid(string storageUuid)
+        {
+            if (string.IsNullOrWhiteSpace(storageUuid))
+            {
+                throw new InvalidApplicationProcessingException(message: "Storage uuid is invalid.");
+            }
+        }
     }
 }

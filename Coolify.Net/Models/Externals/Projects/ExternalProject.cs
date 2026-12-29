@@ -10,6 +10,7 @@ namespace Coolify.Net.Models.Externals.Projects
     public class ExternalProject
     {
         [JsonPropertyName("uuid")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
         public string Uuid { get; set; }
 
         [JsonPropertyName("name")]
@@ -19,9 +20,11 @@ namespace Coolify.Net.Models.Externals.Projects
         public string Description { get; set; }
 
         [JsonPropertyName("created_at")]
-        public DateTimeOffset CreatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? CreatedAt { get; set; }
 
         [JsonPropertyName("updated_at")]
-        public DateTimeOffset UpdatedAt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public DateTimeOffset? UpdatedAt { get; set; }
     }
 }

@@ -34,6 +34,9 @@ namespace Coolify.Net.Tests.Unit.Clients.Applications
         private static EnvironmentVariable CreateRandomEnvironmentVariable() =>
             new EnvironmentVariable { Uuid = GetRandomString(), Key = GetRandomString() };
 
+        private static ApplicationStorage CreateRandomApplicationStorage() =>
+            new ApplicationStorage { Uuid = GetRandomString(), MountPath = GetRandomString() };
+
         private static Xeption CreateInnerXeption()
         {
             var inner = new Xeption(GetRandomString());

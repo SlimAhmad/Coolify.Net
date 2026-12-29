@@ -14,8 +14,11 @@ namespace Coolify.Net.Services.Foundations.Servers
         ValueTask<Server> AddServerAsync(Server server, CancellationToken cancellationToken = default);
         ValueTask<Server> ModifyServerAsync(Server server, CancellationToken cancellationToken = default);
         ValueTask RemoveServerAsync(string serverUuid, CancellationToken cancellationToken = default);
-        ValueTask<Server> RetrieveServerValidationAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask StartServerValidationAsync(string serverUuid, CancellationToken cancellationToken = default);
         ValueTask<IEnumerable<object>> RetrieveServerResourcesAsync(string serverUuid, CancellationToken cancellationToken = default);
         ValueTask<IEnumerable<string>> RetrieveServerDomainsAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask<IEnumerable<ServerRegistry>> RetrieveAllServerRegistriesAsync(string serverUuid, CancellationToken cancellationToken = default);
+        ValueTask AddServerRegistryAsync(string serverUuid, ServerRegistry registry, CancellationToken cancellationToken = default);
+        ValueTask RemoveServerRegistryAsync(string serverUuid, string registryHost, CancellationToken cancellationToken = default);
     }
 }

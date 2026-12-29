@@ -16,9 +16,11 @@ namespace Coolify.Net.Models.Foundations.CoolifyServices
         public string ProjectUuid { get; set; }
         public string EnvironmentUuid { get; set; }
         public string EnvironmentName { get; set; }
-        public bool InstantDeploy { get; set; }
+        public string DestinationUuid { get; set; }
+        public bool? InstantDeploy { get; set; }
+        public bool? ConnectToDockerNetwork { get; set; }
         public string Status { get; set; }
-        public DateTimeOffset CreatedAt { get; set; }
-        public DateTimeOffset UpdatedAt { get; set; }
+        public DateTimeOffset? CreatedAt { get; set; }
+        public DateTimeOffset? UpdatedAt { get; set; }
     }
 }

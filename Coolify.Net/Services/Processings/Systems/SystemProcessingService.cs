@@ -40,15 +40,6 @@ namespace Coolify.Net.Services.Processings.Systems
                     return await this.systemService.CheckHealthAsync(cancellationToken);
                 });
 
-        public ValueTask<bool> EnableApiAsync(
-            CancellationToken cancellationToken = default) =>
-                TryCatch(async () =>
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    return await this.systemService.EnableApiAsync(cancellationToken);
-                });
-
         public ValueTask<bool> DisableApiAsync(
             CancellationToken cancellationToken = default) =>
                 TryCatch(async () =>

@@ -27,5 +27,9 @@ namespace Coolify.Net.Services.Processings.Applications
         ValueTask StartApplicationAsync(string applicationUuid, CancellationToken cancellationToken = default);
         ValueTask StopApplicationAsync(string applicationUuid, CancellationToken cancellationToken = default);
         ValueTask RestartApplicationAsync(string applicationUuid, CancellationToken cancellationToken = default);
+        ValueTask<IEnumerable<ApplicationStorage>> RetrieveAllApplicationStoragesAsync(string applicationUuid, CancellationToken cancellationToken = default);
+        ValueTask<ApplicationStorage> AddApplicationStorageAsync(string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default);
+        ValueTask<ApplicationStorage> ModifyApplicationStorageAsync(string applicationUuid, ApplicationStorage storage, CancellationToken cancellationToken = default);
+        ValueTask RemoveApplicationStorageAsync(string applicationUuid, string storageUuid, CancellationToken cancellationToken = default);
     }
 }

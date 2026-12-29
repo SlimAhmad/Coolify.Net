@@ -99,5 +99,146 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Databases
             this.coolifyApiBrokerMock.VerifyNoOtherCalls();
             this.loggingBrokerMock.VerifyNoOtherCalls();
         }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyDatabaseWhenDatabaseIsNullAndLogItAsync()
+        {
+            // given
+            Database nullDatabase = null;
+
+            var nullDatabaseException = new NullDatabaseException(message: "Database is null.");
+
+            var expectedDatabaseValidationException =
+                new DatabaseValidationException(
+                    message: "Database validation error occurred, fix the errors and try again.",
+                    innerException: nullDatabaseException);
+
+            // when
+            ValueTask<Database> task =
+                this.databaseService.ModifyDatabaseAsync(nullDatabase);
+
+            DatabaseValidationException actualException =
+                await Assert.ThrowsAsync<DatabaseValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedDatabaseValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyDatabaseWhenDatabaseIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            var invalidDatabase = new Database();
+            invalidDatabase.Uuid = invalidText;
+
+            var invalidDatabaseException =
+                new InvalidDatabaseException(
+                    message: "Invalid database. Please fix the errors and try again.");
+
+            invalidDatabaseException.UpsertDataList(key: nameof(Database.Uuid), value: "Text is required");
+
+            var expectedDatabaseValidationException =
+                new DatabaseValidationException(
+                    message: "Database validation error occurred, fix the errors and try again.",
+                    innerException: invalidDatabaseException);
+
+            // when
+            ValueTask<Database> task =
+                this.databaseService.ModifyDatabaseAsync(invalidDatabase);
+
+            DatabaseValidationException actualException =
+                await Assert.ThrowsAsync<DatabaseValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedDatabaseValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ShouldThrowValidationExceptionOnModifyDatabaseBackupWhenDatabaseBackupIsNullAndLogItAsync()
+        {
+            // given
+            string someDatabaseUuid = GetRandomString();
+            DatabaseBackup nullDatabaseBackup = null;
+
+            var nullDatabaseException = new NullDatabaseException(message: "Backup is null.");
+
+            var expectedDatabaseValidationException =
+                new DatabaseValidationException(
+                    message: "Database validation error occurred, fix the errors and try again.",
+                    innerException: nullDatabaseException);
+
+            // when
+            ValueTask<DatabaseBackup> task =
+                this.databaseService.ModifyBackupAsync(someDatabaseUuid, nullDatabaseBackup);
+
+            DatabaseValidationException actualException =
+                await Assert.ThrowsAsync<DatabaseValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedDatabaseValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ShouldThrowValidationExceptionOnModifyDatabaseBackupWhenDatabaseBackupIsInvalidAndLogItAsync(
+            string invalidText)
+        {
+            // given
+            string someDatabaseUuid = GetRandomString();
+
+            var invalidDatabaseBackup = new DatabaseBackup();
+            invalidDatabaseBackup.Uuid = invalidText;
+
+            var invalidDatabaseException =
+                new InvalidDatabaseException(
+                    message: "Invalid database. Please fix the errors and try again.");
+
+            invalidDatabaseException.UpsertDataList(key: nameof(DatabaseBackup.Uuid), value: "Text is required");
+
+            var expectedDatabaseValidationException =
+                new DatabaseValidationException(
+                    message: "Database validation error occurred, fix the errors and try again.",
+                    innerException: invalidDatabaseException);
+
+            // when
+            ValueTask<DatabaseBackup> task =
+                this.databaseService.ModifyBackupAsync(someDatabaseUuid, invalidDatabaseBackup);
+
+            DatabaseValidationException actualException =
+                await Assert.ThrowsAsync<DatabaseValidationException>(task.AsTask);
+
+            // then
+            actualException.Should().BeEquivalentTo(expectedDatabaseValidationException);
+
+            this.loggingBrokerMock.Verify(broker =>
+                broker.LogErrorAsync(It.IsAny<Exception>()), Times.Once);
+
+            this.coolifyApiBrokerMock.VerifyNoOtherCalls();
+            this.loggingBrokerMock.VerifyNoOtherCalls();
+        }
     }
 }

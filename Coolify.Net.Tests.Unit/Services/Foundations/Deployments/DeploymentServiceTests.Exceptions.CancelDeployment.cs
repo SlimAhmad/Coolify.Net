@@ -13,12 +13,15 @@ namespace Coolify.Net.Tests.Unit.Services.Foundations.Deployments
 {
     public partial class DeploymentServiceTests
     {
-        [Fact]
-        public async Task ShouldThrowDependencyValidationExceptionOnCancelDeploymentIfBadRequestErrorOccursAndLogItAsync()
+        [Theory]
+        [InlineData(HttpStatusCode.BadRequest)]
+        [InlineData(HttpStatusCode.UnprocessableEntity)]
+        public async Task ShouldThrowDependencyValidationExceptionOnCancelDeploymentIfBadRequestErrorOccursAndLogItAsync(
+            HttpStatusCode statusCode)
         {
             // given
             string someDeploymentUuid = GetRandomString();
-            HttpRequestException httpRequestException = CreateHttpRequestException(HttpStatusCode.BadRequest);
+            HttpRequestException httpRequestException = CreateHttpRequestException(statusCode);
 
             DeploymentDependencyValidationException expectedException =
                 CreateInvalidDeploymentDependencyValidationException(httpRequestException);

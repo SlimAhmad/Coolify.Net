@@ -29,6 +29,9 @@ namespace Coolify.Net.Tests.Unit.Clients.Servers
         private static Server CreateRandomServer() =>
             new Server { Uuid = GetRandomString(), Name = GetRandomString() };
 
+        private static ServerRegistry CreateRandomServerRegistry() =>
+            new ServerRegistry { Registry = GetRandomString(), Username = GetRandomString() };
+
         private static Xeption CreateInnerXeption()
         {
             var inner = new Xeption(GetRandomString());
